@@ -26,8 +26,9 @@ export const factCellUrl = (
   lon: number,
   cellIndex: string,
   medium?: string,
+  variable: 'temperature' | 'wind_speed' | 'precipitation' = 'temperature',
 ) =>
-  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=temperature&lead=1&utm_source=explorer${
+  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=${variable}&lead=1&utm_source=explorer${
     medium ? `&utm_medium=${medium}` : ''
   }`
 

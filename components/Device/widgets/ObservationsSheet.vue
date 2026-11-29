@@ -13,7 +13,6 @@
 
   import Forecast from '~/components/Device/widgets/Forecast.vue'
   import OfflineStationCta from './OfflineStationCta.vue'
-  import NearbyQualityStationsCard from './NearbyQualityStationsCard.vue'
   import {
     GATEWAY_ONLY_LABEL,
     GATEWAY_ONLY_TOOLTIP,
@@ -404,11 +403,7 @@
       Readings are shown for reference only and are not used in forecasts.
     </div>
 
-    <OfflineStationCta
-      v-if="connectionState === 'offline'"
-      @find-nearby="findNearby"
-    />
-    <NearbyQualityStationsCard v-if="isLowQod" @find-nearby="findNearby" />
+    <OfflineStationCta v-if="connectionState === 'offline'" />
 
     <Forecast :device="props.device" :show-pro="!isLowQod" />
 

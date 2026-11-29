@@ -9,6 +9,7 @@ const PUBLISHED = 'PUBLISHED_HISTORICAL_CHAMPION'
 const ROWS_SHOWN = 3
 
 export type FactAccuracyScope = 'cell' | 'nearest' | 'country'
+export type FactVariable = 'temperature' | 'wind_speed' | 'precipitation'
 
 export interface FactAccuracyRow {
   rank: number
@@ -37,6 +38,7 @@ export interface FactAccuracy {
   distanceKm: number | null
   country: string | null
   verifiedCells: number | null
+  lowConfidence: boolean
 }
 
 interface FactApiModel {
@@ -55,6 +57,7 @@ interface FactApiCellResult {
   champion_model?: FactApiModel | null
   station_count?: number | null
   models_competing?: number | null
+  low_confidence?: boolean | null
   top_non_commissioned_models?: FactApiModel[] | null
 }
 
@@ -142,6 +145,7 @@ const fromCellResult = (
     distanceKm,
     country: null,
     verifiedCells: null,
+    lowConfidence: !!result.low_confidence,
   }
 }
 
@@ -187,6 +191,7 @@ const fromCountry = (
     distanceKm: null,
     country: country.country,
     verifiedCells: country.published_pooled_cells ?? null,
+    lowConfidence: false,
   }
 }
 
@@ -219,8 +224,10 @@ export const fetchFactAccuracy = (
   lat: number,
   lon: number,
   cellIndex: string,
+  variable: FactVariable = 'temperature',
 ): Promise<FactAccuracy | null> => {
-  const cached = cache.get(cellIndex)
+  const cacheKey = `${cellIndex}:${variable}`
+  const cached = cache.get(cacheKey)
   if (cached) return cached
 
   const controller = new AbortController()
@@ -228,7 +235,7 @@ export const fetchFactAccuracy = (
   const params = new URLSearchParams({
     lat: String(lat),
     lon: String(lon),
-    variable: 'temperature',
+    variable,
     lead_day: '1',
   })
 
@@ -241,11 +248,11 @@ export const fetchFactAccuracy = (
     })
     .then((data: FactApiResponse) => normalizeFactAccuracy(data))
     .catch((error) => {
-      cache.delete(cellIndex)
+      cache.delete(cacheKey)
       throw error
     })
     .finally(() => clearTimeout(timer))
 
-  cache.set(cellIndex, request)
+  cache.set(cacheKey, request)
   return request
 }

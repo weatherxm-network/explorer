@@ -2,7 +2,7 @@
   import type { Device } from '~/components/common/types/common'
   import { factCellUrl, factHomeUrl, proUrl } from '~/utils/commercial'
   import { fetchFactAccuracy } from '~/utils/factAccuracy'
-  import type { FactAccuracy } from '~/utils/factAccuracy'
+  import type { FactAccuracy, FactVariable } from '~/utils/factAccuracy'
 
   interface Props {
     device?: Device
@@ -16,6 +16,18 @@
   })
 
   const UTM_MEDIUM = 'forecast_tab'
+
+  const VARIABLES: { id: FactVariable; label: string; basisLabel: string }[] = [
+    { id: 'temperature', label: 'Temp', basisLabel: 'Day-ahead temperature' },
+    { id: 'wind_speed', label: 'Wind', basisLabel: 'Day-ahead wind speed' },
+    {
+      id: 'precipitation',
+      label: 'Rain',
+      basisLabel: 'Day-ahead precipitation',
+    },
+  ]
+
+  const selectedVariable = ref<FactVariable>('temperature')
 
   // 'unavailable' covers both a failed request and a location FACT has no
   // benchmark for: either way the tab still sells FACT and Pro.
@@ -34,6 +46,7 @@
 
   const load = async () => {
     const target = cell.value
+    const variable = selectedVariable.value
     accuracy.value = null
     if (!target) {
       state.value = 'unavailable'
@@ -42,17 +55,27 @@
     state.value = 'loading'
     let result: FactAccuracy | null = null
     try {
-      result = await fetchFactAccuracy(target.lat, target.lon, target.cellIndex)
+      result = await fetchFactAccuracy(
+        target.lat,
+        target.lon,
+        target.cellIndex,
+        variable,
+      )
     } catch {
       result = null
     }
-    // The station changed while this request was in flight
-    if (cell.value?.cellIndex !== target.cellIndex) return
+    // The station or variable changed while this request was in flight
+    if (
+      cell.value?.cellIndex !== target.cellIndex ||
+      selectedVariable.value !== variable
+    ) {
+      return
+    }
     accuracy.value = result
     state.value = result ? 'ready' : 'unavailable'
   }
 
-  watch(() => cell.value?.cellIndex, load)
+  watch([() => cell.value?.cellIndex, selectedVariable], load)
   onMounted(load)
 
   const factUrl = computed(() =>
@@ -62,6 +85,7 @@
           cell.value.lon,
           cell.value.cellIndex,
           UTM_MEDIUM,
+          selectedVariable.value,
         )
       : factHomeUrl(UTM_MEDIUM),
   )
@@ -97,18 +121,18 @@
   const description = computed(() => {
     const data = accuracy.value
     if (!data) {
-      return 'See which of the world’s leading forecast models was most accurate at any location in 2025, scored against live WeatherXM stations.'
+      return 'See which of the world’s leading forecast models was most accurate at any location in 2025, scored against 2025 WeatherXM station observations.'
     }
     const models = data.modelsCompeting
       ? `${data.modelsCompeting} leading forecast models`
       : 'Leading forecast models'
     if (data.scope === 'nearest') {
-      return `${models}, scored against live WeatherXM stations in the nearest verified cell.`
+      return `${models}, scored against 2025 WeatherXM station observations in the nearest verified cell.`
     }
     if (data.scope === 'country') {
-      return `The forecast models that win most often against live WeatherXM stations across ${data.country}.`
+      return `The forecast models that win most often against 2025 WeatherXM station observations across ${data.country}.`
     }
-    return `${models}, scored against live WeatherXM stations here.`
+    return `${models}, scored against 2025 WeatherXM station observations here.`
   })
 
   const heroCaption = computed(() => {
@@ -118,6 +142,12 @@
       return `Most accurate model in ${data.country}`
     return 'Most accurate model here'
   })
+
+  const currentVarMeta = computed(
+    () =>
+      VARIABLES.find((item) => item.id === selectedVariable.value) ||
+      VARIABLES[0],
+  )
 
   const basis = computed(() => {
     const data = accuracy.value
@@ -130,7 +160,7 @@
         `${data.stationCount} ${data.stationCount === 1 ? 'station' : 'stations'}`,
       )
     }
-    parts.push('Feb–Dec 2025', 'Day-ahead temperature')
+    parts.push('Feb–Dec 2025', currentVarMeta.value.basisLabel)
     return parts.join(' · ')
   })
 </script>
@@ -138,9 +168,38 @@
 <template>
   <div class="ma-4 d-flex flex-column ga-4">
     <VSheet color="layer1" rounded="xl" class="fact-card pa-4">
-      <div class="d-flex justify-space-between align-center ga-2">
+      <div class="d-flex justify-space-between align-center ga-2 flex-wrap">
         <span class="fact-kicker text-primary">Powered by WeatherXM FACT</span>
-        <span v-if="pill" class="fact-pill text-darkGrey">{{ pill }}</span>
+        <div class="d-flex align-center ga-1">
+          <span
+            v-if="accuracy?.lowConfidence"
+            class="fact-pill fact-pill--warn"
+          >
+            Limited data
+          </span>
+          <span v-if="pill" class="fact-pill text-darkGrey">{{ pill }}</span>
+        </div>
+      </div>
+
+      <div
+        class="fact-var-switch mt-3"
+        role="tablist"
+        aria-label="Forecast variable"
+      >
+        <button
+          v-for="item in VARIABLES"
+          :key="item.id"
+          type="button"
+          role="tab"
+          :aria-selected="selectedVariable === item.id"
+          :class="[
+            'fact-var-btn',
+            { 'fact-var-btn--active': selectedVariable === item.id },
+          ]"
+          @click="selectedVariable = item.id"
+        >
+          {{ item.label }}
+        </button>
       </div>
 
       <template v-if="state === 'loading'">
@@ -294,6 +353,38 @@
     border-radius: 999px;
     border: 1px solid var(--fact-line);
     background: rgb(var(--v-theme-layer2));
+  }
+
+  .fact-pill--warn {
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+  }
+
+  .fact-var-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--fact-line);
+    background: rgb(var(--v-theme-layer2));
+  }
+
+  .fact-var-btn {
+    border: 0;
+    background: transparent;
+    color: rgb(var(--v-theme-darkGrey));
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .fact-var-btn--active {
+    background: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-on-primary));
   }
 
   .fact-title {
