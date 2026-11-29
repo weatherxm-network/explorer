@@ -21,8 +21,18 @@ export const proUrl = (medium: string) =>
 export const factBannerUrl =
   'https://fact.weatherxm.com/?utm_source=explorer&utm_medium=map_banner'
 
-export const factCellUrl = (lat: number, lon: number, cellIndex: string) =>
-  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=temperature&lead=1&utm_source=explorer`
+export const factCellUrl = (
+  lat: number,
+  lon: number,
+  cellIndex: string,
+  medium?: string,
+) =>
+  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=temperature&lead=1&utm_source=explorer${
+    medium ? `&utm_medium=${medium}` : ''
+  }`
+
+export const factHomeUrl = (medium: string) =>
+  `https://fact.weatherxm.com/?utm_source=explorer&utm_medium=${medium}`
 
 // ---------------------------------------------------------------------------
 // Station state helpers

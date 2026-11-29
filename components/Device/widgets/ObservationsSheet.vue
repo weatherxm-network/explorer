@@ -418,7 +418,7 @@
       :cell-index="props.device.cellIndex"
     />
 
-    <Forecast :show-pro="!isLowQod" />
+    <Forecast :device="props.device" :show-pro="!isLowQod" />
 
   </div>
 </template>

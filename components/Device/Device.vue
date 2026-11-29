@@ -255,7 +255,7 @@
               </v-window-item>
 
               <v-window-item :value="2">
-                <Forecast :show-pro="!isLowQod" />
+                <Forecast :device="resolvedDevice" :show-pro="!isLowQod" />
               </v-window-item>
 
               <v-window-item :value="3">
