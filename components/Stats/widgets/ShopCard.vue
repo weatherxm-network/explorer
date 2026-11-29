@@ -8,6 +8,8 @@
   const display = ref(useDisplay())
 
   const STATIONS_URL = shopUrl('stats_card')
+  const APPS_URL =
+    'https://weatherxm.com/data/?utm_source=explorer&utm_medium=stats_hardware_apps'
 </script>
 
 <template>
@@ -49,6 +51,20 @@
     >
       Compare WeatherXM Stations →
     </VBtn>
+
+    <a
+      :href="APPS_URL"
+      target="_blank"
+      rel="noopener"
+      class="fleet-breakdown-link d-flex align-center justify-space-between mt-3 pt-3 text-decoration-none"
+    >
+      <span class="text-caption font-weight-medium text-primary">
+        Explore live station data anywhere — free on Web &amp; Mobile.
+      </span>
+      <VIcon size="15" color="primary" class="flex-shrink-0 ml-2">
+        mdi-arrow-top-right
+      </VIcon>
+    </a>
 
     <NuxtLink
       to="/stats/stations-growth"

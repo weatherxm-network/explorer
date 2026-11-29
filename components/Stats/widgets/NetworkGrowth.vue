@@ -50,6 +50,7 @@
 
   const fallbackTotalCells = ref(0)
   const fallbackActiveCells = ref(0)
+  const fallbackPhotoCells = ref(0)
 
   onMounted(async () => {
     if (cellFeatures.value.length > 0) return
@@ -60,6 +61,11 @@
         fallbackActiveCells.value = cells.reduce(
           (acc, cell) =>
             acc + (Number(cell?.active_device_count ?? 0) > 0 ? 1 : 0),
+          0,
+        )
+        fallbackPhotoCells.value = cells.reduce(
+          (acc, cell) =>
+            acc + (Number(cell?.stations_with_photos ?? 0) > 0 ? 1 : 0),
           0,
         )
       }
@@ -82,6 +88,16 @@
     return fallbackActiveCells.value
   })
 
+  const photoCellsCount = computed(() => {
+    if (cellFeatures.value.length > 0) {
+      return cellFeatures.value.reduce((acc, feature) => {
+        const count = Number(feature?.properties?.stations_with_photos ?? 0)
+        return count > 0 ? acc + 1 : acc
+      }, 0)
+    }
+    return fallbackPhotoCells.value
+  })
+
   const coveredHexCellsFormatted = computed(() =>
     totalCellsCount.value > 0 ? formatter.format(totalCellsCount.value) : '—',
   )
@@ -91,15 +107,26 @@
       ? Math.min(100, (count / totalCellsCount.value) * 100)
       : 0
 
-  // Share of covered cells with live stations (photo counts live solely in Network Health)
-  const coverageRows = computed(() => [
-    {
-      label: 'Cells with an active station',
-      value: `${formatter.format(activeCellsCount.value)} / ${formatter.format(totalCellsCount.value)}`,
-      percent: percentOfCovered(activeCellsCount.value),
-      color: 'rewardVeryHigh',
-    },
-  ])
+  const coverageRows = computed(() => {
+    const totalFmt = formatter.format(totalCellsCount.value)
+    const rows = [
+      {
+        label: 'Cells with an active station',
+        value: `${formatter.format(activeCellsCount.value)} / ${totalFmt}`,
+        percent: percentOfCovered(activeCellsCount.value),
+        color: 'rewardVeryHigh',
+      },
+    ]
+    if (photoCellsCount.value > 0) {
+      rows.push({
+        label: 'Cells with station photos',
+        value: `${formatter.format(photoCellsCount.value)} / ${totalFmt}`,
+        percent: percentOfCovered(photoCellsCount.value),
+        color: 'primary',
+      })
+    }
+    return rows
+  })
 </script>
 
 <template>
