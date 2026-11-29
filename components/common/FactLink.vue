@@ -30,7 +30,7 @@
       rel="noopener"
       class="text-primary font-weight-bold text-decoration-none"
     >
-      Explore FACT
+      Compare on FACT
       <VIcon size="12">mdi-arrow-top-right</VIcon>
     </a>
   </div>

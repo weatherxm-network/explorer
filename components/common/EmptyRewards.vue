@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { useDisplay, useTheme } from 'vuetify'
   import index from '~/assets/animations/index'
+  import { networkUrl } from '~/utils/commercial'
 
   interface Props {
     hasWallet?: boolean
@@ -21,10 +22,15 @@
     return props.hasWallet ? 'Rewards Coming Soon!' : 'No Wallet Linked'
   })
 
+  const REWARDS_DOCS_URL = networkUrl(
+    'station_rewards_empty',
+    '/docs/station-rewards.html',
+  )
+
   const text = computed(() => {
     return props.hasWallet
       ? "Station hasn't received any rewards yet. Sit back and relax, while our systems are validating the station's location and data. The station should start receiving rewards in the next couple of days."
-      : 'The owner has not connected a wallet to this station. This station is actively providing weather data, but does not participate in $WXM token distributions.'
+      : "This station is live and sharing weather data, but no wallet is linked, so it isn't earning $WXM yet."
   })
 
   const tipTitle = ref('Pro Tip')
@@ -63,6 +69,15 @@
       <div>
         {{ text }}
       </div>
+      <a
+        :href="REWARDS_DOCS_URL"
+        target="_blank"
+        rel="noopener"
+        class="d-inline-flex align-center ga-1 text-caption text-primary font-weight-bold text-decoration-none mt-3"
+      >
+        How station rewards work
+        <VIcon size="14">mdi-arrow-top-right</VIcon>
+      </a>
     </div>
     <VSheet v-if="props.hasWallet" class="d-flex" :color="calcProTipBackgroundColor">
       <div :style="{ borderLeft: `1px solid ${theme.current.value.colors.primary}` }"></div>

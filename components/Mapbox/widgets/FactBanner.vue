@@ -55,7 +55,7 @@
         size="small"
         class="text-none font-weight-bold mt-3"
       >
-        Explore FACT 2025
+        See your city's winner
         <VIcon end size="14">mdi-arrow-top-right</VIcon>
       </VBtn>
     </VSheet>

@@ -35,6 +35,13 @@ export const factCellUrl = (
 export const factHomeUrl = (medium: string) =>
   `https://fact.weatherxm.com/?utm_source=explorer&utm_medium=${medium}`
 
+// WeatherXM Network Association site (tokenomics + rewards docs).
+// Use the canonical domain: weatherxm.net 301s to the bare root and drops path + UTMs.
+const NETWORK_BASE = 'https://weatherxm.network'
+
+export const networkUrl = (medium: string, path = '/') =>
+  `${NETWORK_BASE}${path}?utm_source=explorer&utm_medium=${medium}`
+
 // ---------------------------------------------------------------------------
 // Station state helpers
 // ---------------------------------------------------------------------------

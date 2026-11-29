@@ -293,7 +293,7 @@
       block
       class="fact-btn text-none font-weight-bold"
     >
-      Explore full 2025 benchmark on FACT
+      Benchmark every model on FACT 2025
       <VIcon end size="16">mdi-arrow-top-right</VIcon>
     </VBtn>
 

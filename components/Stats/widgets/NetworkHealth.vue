@@ -47,7 +47,7 @@
     'Total reviewed installation photos across the network, evaluated for temperature, wind, precipitation, solar exposure, and mast setup.',
   )
 
-  const avgDeploymentScoreLabel = ref('AVG DEPLOYMENT SCORE')
+  const avgDeploymentScoreLabel = ref('DEPLOYMENT SCORE')
   const avgDeploymentScoreTooltipText = ref(
     'Average Station Deployment Score across all photo-reviewed stations scoring above 10%.',
   )
@@ -103,6 +103,10 @@
   })
 
   const highScoreStationsLabel = computed(() => {
+    const midCount = props.photos?.mid_score_stations
+    if (typeof midCount === 'number' && midCount > 0) {
+      return `${formatter.format(midCount)} stations ≥50%`
+    }
     const highCount = props.photos?.high_score_stations
     if (typeof highCount === 'number' && highCount > 0) {
       return `${formatter.format(highCount)} stations ≥80%`
