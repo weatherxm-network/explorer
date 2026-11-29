@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { useDisplay } from 'vuetify'
   import { ref, computed, onMounted } from 'vue'
-  import TooltipComponent from '~/components/common/TooltipComponent.vue'
+  import StatLabelTooltip from './StatLabelTooltip.vue'
   import { useMapboxStore } from '~/stores/mapboxStore'
   import wxmApi from '~/api/wxmApi'
   import type { NetworkStatsResponse } from '../types/stats'
@@ -25,13 +25,11 @@
 
   const cardTitle = ref('Network Coverage')
   const deployedLabel = ref('DEPLOYED STATIONS')
-  const deployedTooltipTitle = ref('Deployed Stations')
   const deployedTooltipText = ref(
     'Total WeatherXM stations deployed and onboarded worldwide to date.',
   )
 
   const hexCellsLabel = ref('ACTIVE HEX CELLS')
-  const hexCellsTooltipTitle = ref('Active Hex Cells')
   const hexCellsTooltipText = ref(
     'Distinct geographic cells worldwide with deployed WeatherXM coverage, including how many cells have deployment-reviewed station photos.',
   )
@@ -105,15 +103,11 @@
     >
       <div
         style="font-size: 1.094rem; font-weight: 700"
-        class="text-text text-decoration-underline pl-2 pt-1 cursor-pointer"
+        class="text-text text-decoration-underline pl-2 pt-1 cursor-pointer d-inline-flex align-center ga-1"
         @click="() => navigateTo('/stats/stations-growth')"
       >
-        {{ cardTitle }}
-
-        <i
-          class="fa fa-chevron-right text-primary ml-2 mr-4"
-          style="font-size: 1.05rem"
-        ></i>
+        <span>{{ cardTitle }}</span>
+        <VIcon size="18" color="primary">mdi-chevron-right</VIcon>
       </div>
     </div>
 
@@ -124,12 +118,10 @@
           color="layer1"
           style="border-radius: 10px"
         >
-          <div class="d-flex justify-space-between align-center mb-2">
-            <div class="text-text text-caption">{{ deployedLabel }}</div>
-            <TooltipComponent
-              :message="deployedTooltipText"
-              :container="'any'"
-              :tooltip-title="deployedTooltipTitle"
+          <div class="mb-2">
+            <StatLabelTooltip
+              :label="deployedLabel"
+              :description="deployedTooltipText"
             />
           </div>
           <div class="text-text" :style="responsiveTextStyles">
@@ -147,12 +139,10 @@
           color="layer1"
           style="border-radius: 10px"
         >
-          <div class="d-flex justify-space-between align-center mb-2">
-            <div class="text-text text-caption">{{ hexCellsLabel }}</div>
-            <TooltipComponent
-              :message="hexCellsTooltipText"
-              :container="'any'"
-              :tooltip-title="hexCellsTooltipTitle"
+          <div class="mb-2">
+            <StatLabelTooltip
+              :label="hexCellsLabel"
+              :description="hexCellsTooltipText"
             />
           </div>
           <div class="text-text" :style="responsiveTextStyles">
