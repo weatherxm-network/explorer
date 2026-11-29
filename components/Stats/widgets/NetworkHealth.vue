@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useDisplay } from 'vuetify'
-  import TooltipComponent from '~/components/common/TooltipComponent.vue'
+  import StatLabelTooltip from './StatLabelTooltip.vue'
   import type { NetworkStatsResponse } from '../types/stats'
 
   interface Props {
@@ -19,43 +19,35 @@
     photos: undefined,
   })
 
-  const { trackGAevent } = useGAevents()
   const display = ref(useDisplay())
-
   const formatter = new Intl.NumberFormat('en-GB', {})
 
   const netHealthCardTitle = ref('Network Health')
-  const netHealthTooltipTitle = ref('Network Health')
   const netHealthTooltipText = ref(
     'Overall performance and data reliability across active WeatherXM stations worldwide.',
   )
 
   const dataQualityLabel = ref('NETWORK DATA QUALITY')
-  const dataQualityTooltipTitle = ref('Network Data Quality')
   const dataQualityTooltipText = ref(
     'Average data quality score across active stations over the last 24 hours, validated against meteorological models, neighboring stations, and sensor health checks.',
   )
 
   const activeStationsLabel = ref('ACTIVE STATIONS')
-  const activeStationsTooltipTitle = ref('Active Stations')
   const activeStationsTooltipText = ref(
     'Weather stations actively transmitting live meteorological observations to the WeatherXM network.',
   )
 
   const synopticStationsLabel = ref('SYNOPTIC STATIONS')
-  const synopticStationsTooltipTitle = ref('Synoptic Stations')
   const synopticStationsTooltipText = ref(
     'Active stations achieving ≥87% data quality — meeting the accuracy and consistency standard for forecasting, analytics, and commercial use.',
   )
 
   const stationsWithPhotosLabel = ref('STATIONS WITH PHOTOS')
-  const stationsWithPhotosTooltipTitle = ref('Stations with Photos')
   const stationsWithPhotosTooltipText = ref(
     'Stations with reviewed installation photos showing sensor placement and mounting setup. Open any station or use the map filter to inspect them.',
   )
 
   const stationPhotosLabel = ref('STATION PHOTOS')
-  const stationPhotosTooltipTitle = ref('Station Photos')
   const stationPhotosTooltipText = ref(
     'Total reviewed installation photos across the network, evaluated for temperature, wind, precipitation, solar exposure, and mast setup.',
   )
@@ -119,24 +111,14 @@
     elevation="4"
   >
     <div
-      class="px-2 pt-2 pb-2 text-body-2 d-flex align-center justify-space-between"
+      class="px-4 pt-3 pb-2 text-body-2 d-flex align-center justify-space-between"
     >
-      <div
-        style="font-size: 1.094rem; font-weight: 700"
-        class="text-text pl-2 pt-1"
-      >
-        {{ netHealthCardTitle }}
-      </div>
-      <div
-        @mouseenter="trackGAevent('clickInfoIcon', { ITEM_ID: 'data_days' })"
-        @click="trackGAevent('clickInfoIcon', { ITEM_ID: 'data_days' })"
-      >
-        <TooltipComponent
-          :message="netHealthTooltipText"
-          :container="'any'"
-          :tooltip-title="netHealthTooltipTitle"
-        />
-      </div>
+      <StatLabelTooltip
+        :label="netHealthCardTitle"
+        :description="netHealthTooltipText"
+        label-class="text-text"
+        :label-style="{ fontSize: '1.094rem', fontWeight: 700 }"
+      />
     </div>
 
     <div class="px-2 pb-2">
@@ -147,16 +129,11 @@
         style="border-radius: 10px"
       >
         <div class="d-flex justify-space-between align-center mb-2">
-          <div class="d-flex align-center ga-1">
-            <span class="text-text text-caption font-weight-medium">
-              {{ dataQualityLabel }}
-            </span>
-            <TooltipComponent
-              :message="dataQualityTooltipText"
-              :container="'any'"
-              :tooltip-title="dataQualityTooltipTitle"
-            />
-          </div>
+          <StatLabelTooltip
+            :label="dataQualityLabel"
+            :description="dataQualityTooltipText"
+            label-class="text-text text-caption font-weight-medium"
+          />
           <div
             class="text-rewardVeryHigh font-weight-bold"
             style="font-size: 1.45rem; line-height: 1.1"
@@ -185,24 +162,11 @@
             color="layer1"
             style="border-radius: 10px"
           >
-            <div class="d-flex justify-space-between align-center mb-2">
-              <div class="text-text text-caption">
-                {{ activeStationsLabel }}
-              </div>
-              <div
-                @mouseenter="
-                  trackGAevent('clickInfoIcon', { ITEM_ID: 'active_stations' })
-                "
-                @click="
-                  trackGAevent('clickInfoIcon', { ITEM_ID: 'active_stations' })
-                "
-              >
-                <TooltipComponent
-                  :message="activeStationsTooltipText"
-                  :container="'any'"
-                  :tooltip-title="activeStationsTooltipTitle"
-                />
-              </div>
+            <div class="mb-2">
+              <StatLabelTooltip
+                :label="activeStationsLabel"
+                :description="activeStationsTooltipText"
+              />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
               {{ activeStations }}
@@ -219,28 +183,11 @@
             color="layer1"
             style="border-radius: 10px"
           >
-            <div class="d-flex justify-space-between align-center mb-2">
-              <div class="text-text text-caption">
-                {{ synopticStationsLabel }}
-              </div>
-              <div
-                @mouseenter="
-                  trackGAevent('clickInfoIcon', {
-                    ITEM_ID: 'data_quality_score',
-                  })
-                "
-                @click="
-                  trackGAevent('clickInfoIcon', {
-                    ITEM_ID: 'data_quality_score',
-                  })
-                "
-              >
-                <TooltipComponent
-                  :message="synopticStationsTooltipText"
-                  :container="'any'"
-                  :tooltip-title="synopticStationsTooltipTitle"
-                />
-              </div>
+            <div class="mb-2">
+              <StatLabelTooltip
+                :label="synopticStationsLabel"
+                :description="synopticStationsTooltipText"
+              />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
               {{ synopticStations }}
@@ -260,14 +207,10 @@
             color="layer1"
             style="border-radius: 10px"
           >
-            <div class="d-flex justify-space-between align-center mb-2">
-              <div class="text-text text-caption">
-                {{ stationsWithPhotosLabel }}
-              </div>
-              <TooltipComponent
-                :message="stationsWithPhotosTooltipText"
-                :container="'any'"
-                :tooltip-title="stationsWithPhotosTooltipTitle"
+            <div class="mb-2">
+              <StatLabelTooltip
+                :label="stationsWithPhotosLabel"
+                :description="stationsWithPhotosTooltipText"
               />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
@@ -289,14 +232,10 @@
             color="layer1"
             style="border-radius: 10px"
           >
-            <div class="d-flex justify-space-between align-center mb-2">
-              <div class="text-text text-caption">
-                {{ stationPhotosLabel }}
-              </div>
-              <TooltipComponent
-                :message="stationPhotosTooltipText"
-                :container="'any'"
-                :tooltip-title="stationPhotosTooltipTitle"
+            <div class="mb-2">
+              <StatLabelTooltip
+                :label="stationPhotosLabel"
+                :description="stationPhotosTooltipText"
               />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
