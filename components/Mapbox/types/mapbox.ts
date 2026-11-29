@@ -7,6 +7,7 @@ export interface Cell {
   active_device_count: number
   capacity: number
   avg_data_quality?: number
+  stations_with_photos?: number
   devices: {
     [key: string]: number
   }
@@ -21,6 +22,7 @@ interface Properties {
   device_count: number
   center: Point
   avg_data_quality?: number
+  stations_with_photos?: number
   capacity_status?: 'available' | 'near' | 'at' | 'over' | 'unknown'
   devices: {
     [key: string]: number

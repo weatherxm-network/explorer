@@ -36,6 +36,12 @@ export interface Bundle {
   gw_model: string
 }
 
+export interface StationPhotoItem {
+  url: string
+  score: number
+  validity?: string | null
+}
+
 export interface Device {
   address: string
   bundle: Bundle
@@ -59,6 +65,12 @@ export interface Device {
   timezone: string
   has_wallet?: boolean
   photoUrl?: string | null
+  // SPV (Station Photo Verification) fields. All optional so the UI keeps
+  // working against API versions that do not expose them yet.
+  photos?: StationPhotoItem[] | null
+  spv_score?: number | null
+  has_photos?: boolean
+  photo_count?: number
   cellActiveDeviceCount?: number
   cellAvgDataQuality?: number
 }

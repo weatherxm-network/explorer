@@ -7,6 +7,7 @@
 
   interface Props {
     health?: NetworkStatsResponse['net_health']
+    photos?: NetworkStatsResponse['photos']
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -15,8 +16,9 @@
       network_uptime: 0,
       health_30days_graph: [],
       active_stations: 0,
-      high_quality_stations: 0
+      high_quality_stations: 0,
     }),
+    photos: undefined,
   })
 
   const { trackGAevent } = useGAevents()
@@ -60,6 +62,25 @@
   const synopticStations = computed(() => {
     const formatter = new Intl.NumberFormat('en-GB', {})
     return formatter.format(props.health.high_quality_stations)
+  })
+
+  // Verified station photos (SPV). Hidden until the API exposes the counts.
+  const verifiedPhotosLabel = ref('VERIFIED STATION PHOTOS')
+  const verifiedPhotosTooltipTitle = ref('Verified Station Photos')
+  const verifiedPhotosTooltipText = ref(
+    'Station deployment photos reviewed by WeatherXM to score sensor exposure and mast setup. Open a station to browse its photos.',
+  )
+
+  const showVerifiedPhotos = computed(() => (props.photos?.total ?? 0) > 0)
+
+  const verifiedPhotosTotal = computed(() => {
+    const formatter = new Intl.NumberFormat('en-GB', {})
+    return formatter.format(props.photos?.total ?? 0)
+  })
+
+  const verifiedPhotoStations = computed(() => {
+    const formatter = new Intl.NumberFormat('en-GB', {})
+    return formatter.format(props.photos?.stations_with_photos ?? 0)
   })
 
   const percentageFormatter = (num: number) => {
@@ -217,6 +238,40 @@
               class="text-text d-flex justify-start"
             >
               {{ synopticStations }}
+            </div>
+          </div>
+        </VSheet>
+      </VCol>
+      <VCol v-if="showVerifiedPhotos" class="pa-0 ma-0 mt-2" cols="12">
+        <VSheet
+          class="px-4 pb-3 pt-3 ma-0"
+          color="layer1"
+          style="border-radius: 8px"
+        >
+          <div class="d-flex justify-space-between align-center mb-4">
+            <div class="text-text text-caption">
+              {{ verifiedPhotosLabel }}
+            </div>
+            <TooltipComponent
+              :message="verifiedPhotosTooltipText"
+              :container="'any'"
+              :tooltip-title="verifiedPhotosTooltipTitle"
+            />
+          </div>
+          <div class="d-flex align-end flex-wrap ga-2">
+            <div
+              class="text-text d-flex align-center ga-2"
+              :style="responsiveTextStyles"
+            >
+              <VIcon size="22" color="primary">mdi-camera</VIcon>
+              {{ verifiedPhotosTotal }}
+            </div>
+            <div
+              v-if="(props.photos?.stations_with_photos ?? 0) > 0"
+              class="text-darkGrey pb-1"
+              style="font-size: 0.778rem"
+            >
+              across {{ verifiedPhotoStations }} verified stations
             </div>
           </div>
         </VSheet>

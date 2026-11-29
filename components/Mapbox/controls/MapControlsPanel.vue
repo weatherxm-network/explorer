@@ -6,8 +6,14 @@
   import OverlayModeSelector from './OverlayModeSelector.vue'
   import MapLegend from './MapLegend.vue'
   import DataQualityFilter from './DataQualityFilter.vue'
+  import PhotosFilter from './PhotosFilter.vue'
+  import { useMapboxStore } from '~/stores/mapboxStore'
 
   const store = useMapControlsStore()
+  const mapboxStore = useMapboxStore()
+
+  // Only offered once the cells API exposes photo counts
+  const showPhotosFilter = computed(() => mapboxStore.hasPhotoCells)
   const display = useDisplay()
 
   const isOpen = computed({
@@ -43,6 +49,15 @@
             <h4 class="SectionLabel">Data Quality</h4>
             <DataQualityFilter />
           </section>
+
+          <template v-if="showPhotosFilter">
+            <div class="Divider"></div>
+
+            <section class="Section">
+              <h4 class="SectionLabel">Station Photos</h4>
+              <PhotosFilter />
+            </section>
+          </template>
 
           <div class="Divider"></div>
 
@@ -83,6 +98,15 @@
             <h4 class="SectionLabel">Data Quality</h4>
             <DataQualityFilter />
           </section>
+
+          <template v-if="showPhotosFilter">
+            <div class="Divider"></div>
+
+            <section class="Section">
+              <h4 class="SectionLabel">Station Photos</h4>
+              <PhotosFilter />
+            </section>
+          </template>
 
           <div class="Divider"></div>
 

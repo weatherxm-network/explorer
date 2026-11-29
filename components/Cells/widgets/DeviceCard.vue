@@ -112,6 +112,23 @@
     }
   })
 
+  // SPV photos: both fields are optional until the API exposes them
+  const photoCount = computed(() => {
+    const count = props.device.photo_count
+    return typeof count === 'number' && count > 0 ? count : 0
+  })
+
+  const hasPhotos = computed(
+    () => photoCount.value > 0 || props.device.has_photos === true,
+  )
+
+  const photosLabel = computed(() => {
+    if (photoCount.value === 0) return 'Station photos available'
+    return photoCount.value === 1
+      ? '1 verified station photo'
+      : `${photoCount.value} verified station photos`
+  })
+
   const timestamp = computed(() => {
     return props?.device?.lastWeatherStationActivity
       ? dayjs(props.device.lastWeatherStationActivity).fromNow()
@@ -162,12 +179,27 @@
     <VCardTitle class="pa-0 pb-1">
       <!---------------------------- Device name ------------------------------->
       <VRow
-        class="ma-0 pa-0 w-100 pb-2"
+        class="ma-0 pa-0 w-100 pb-2 align-center justify-space-between ga-2"
+        style="flex-wrap: nowrap"
         :class="props.device.isActive ? 'px-5 pt-5' : 'px-5 pt-5'"
       >
-        <div class="font-weight-bold" style="font-size: 1.108rem">
+        <div class="font-weight-bold text-truncate" style="font-size: 1.108rem">
           {{ props.device.name }}
         </div>
+        <!-- Station photos chip -->
+        <VSheet
+          v-if="hasPhotos"
+          class="d-flex align-center flex-shrink-0 px-2 py-1 text-caption ga-1"
+          color="blueTint"
+          style="border-radius: 10px"
+          :title="photosLabel"
+          :aria-label="photosLabel"
+        >
+          <VIcon size="14" color="primary">mdi-camera</VIcon>
+          <span v-if="photoCount > 0" class="font-weight-bold">
+            {{ photoCount }}
+          </span>
+        </VSheet>
       </VRow>
       <!---------------------------- Address ------------------------------->
       <VRow

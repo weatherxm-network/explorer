@@ -43,6 +43,8 @@
     {} as NetworkStatsResponse['net_growth'],
   )
 
+  const photoStats = ref<NetworkStatsResponse['photos']>()
+
   const contractUrl = ref('')
 
   // last update var
@@ -78,6 +80,7 @@
         netHealth = response.net_health
         rewards = response.rewards
         netGrowth = response.net_growth
+        photoStats.value = response.photos
         contractUrl.value = response.contracts.rewards_url
 
         // pass last update
@@ -163,7 +166,7 @@
             ]"
           >
             <!-------- NetworkHealth -------->
-            <NetworkHealth :health="netHealth" />
+            <NetworkHealth :health="netHealth" :photos="photoStats" />
 
             <!------ Network Growth ----->
             <NetworkGrowth :growth="netGrowth" />

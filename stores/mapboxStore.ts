@@ -15,6 +15,7 @@ export const useMapboxStore = defineStore('MapboxStore', {
       searchedDeviceToFly: null,
       searchedAddressToFly: null,
       qualityRange: [0, 100],
+      photosOnly: false,
       currentLayerType: 'cell-capacity',
       bountyCountries: [],
       selectedBountyCountries: [],
@@ -26,6 +27,13 @@ export const useMapboxStore = defineStore('MapboxStore', {
     getSearchedDeviceToFly: (state) => state.searchedDeviceToFly,
     getSearchedAddressToFly: (state) => state.searchedAddressToFly,
     getQualityRange: (state) => state.qualityRange,
+    getPhotosOnly: (state) => state.photosOnly,
+    // True only when the cells API exposes photo counts, so the map filter
+    // stays hidden (and can never blank the map) on older API versions.
+    hasPhotoCells: (state) =>
+      state.collections?.cellsCollection?.features?.some(
+        (feature) => (feature.properties.stations_with_photos ?? 0) > 0,
+      ) ?? false,
     getCurrentLayerType: (state) => state.currentLayerType,
     getBountyCountries: (state) => state.bountyCountries,
     getSelectedBountyCountries: (state) => state.selectedBountyCountries,
@@ -46,6 +54,9 @@ export const useMapboxStore = defineStore('MapboxStore', {
     },
     setQualityRange(range: [number, number]) {
       this.qualityRange = range
+    },
+    setPhotosOnly(enabled: boolean) {
+      this.photosOnly = enabled
     },
     setCurrentLayerType(layerType: LayerKeys) {
       this.currentLayerType = layerType
@@ -80,6 +91,7 @@ interface MapState {
   searchedAddressToFly: null | SearchResultLocation
   initMapPositionEvent: null
   qualityRange: [number, number]
+  photosOnly: boolean
   currentLayerType: LayerKeys
   bountyCountries: CellBountyCountry[]
   selectedBountyCountries: string[]

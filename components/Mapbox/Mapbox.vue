@@ -170,6 +170,12 @@
     return mapboxStore.getQualityRange
   })
 
+  // "Stations with photos" filter: only active when the cells API exposes
+  // photo counts, so it can never hide every cell on older API versions.
+  const photosOnly = computed(() => {
+    return mapboxStore.getPhotosOnly && mapboxStore.hasPhotoCells
+  })
+
   const bountyCountries = computed(() => mapboxStore.getBountyCountries)
   const selectedBountyCountries = computed(
     () => mapboxStore.getSelectedBountyCountries,
@@ -382,6 +388,11 @@
       setVisibility('targeted-rollouts-hexagons', false)
       setVisibility('targeted-rollouts-heat', false)
       removeTargetedRolloutsFilter()
+      // removeTargetedRolloutsFilter() resets the label filters, so re-apply
+      // the photo filter to keep labels in sync with the visible hexagons.
+      if (photosOnly.value) {
+        updateDataQualityFilter(qualityRange.value)
+      }
 
       setVisibility('cells', true)
       setVisibility('cell-capacity-labels', true)
@@ -445,6 +456,16 @@
   watch(qualityRange, (newRange) => {
     if (map.value && map.value.getLayer('cells')) {
       updateDataQualityFilter(newRange)
+    }
+  })
+
+  watch(photosOnly, () => {
+    if (
+      map.value &&
+      map.value.getLayer('cells') &&
+      mapControlsStore.getOverlayMode === 'capacity_quality'
+    ) {
+      updateDataQualityFilter(qualityRange.value)
     }
   })
 
@@ -1200,13 +1221,22 @@
             ],
           ]
 
-    map.value?.getLayer('cells') && map.value.setFilter('cells', polygonFilter)
+    // Optionally keep only the cells that have stations with verified photos
+    const withPhotos = (filter: MapboxFilter): MapboxFilter =>
+      isCapQuality && photosOnly.value
+        ? (['all', filter, ['>', 'stations_with_photos', 0]] as MapboxFilter)
+        : filter
+
+    const cellsFilter = withPhotos(polygonFilter)
+    const labelsFilter = withPhotos(pointFilter)
+
+    map.value?.getLayer('cells') && map.value.setFilter('cells', cellsFilter)
     map.value?.getLayer('cell-capacity-labels') &&
-      map.value.setFilter('cell-capacity-labels', pointFilter)
+      map.value.setFilter('cell-capacity-labels', labelsFilter)
     if (isCapQuality) {
-      map.value?.getLayer('heat') && map.value.setFilter('heat', pointFilter)
+      map.value?.getLayer('heat') && map.value.setFilter('heat', labelsFilter)
       map.value?.getLayer('device-count-labels') &&
-        map.value.setFilter('device-count-labels', pointFilter)
+        map.value.setFilter('device-count-labels', labelsFilter)
     }
   }
 
