@@ -11,7 +11,7 @@ export const STATION_PRICES = {
 } as const
 
 export const shopUrl = (medium: string) =>
-  `https://weatherxm.com/shop/?utm_source=explorer&utm_medium=${medium}`
+  `https://weatherxm.com/stations/?utm_source=explorer&utm_medium=${medium}`
 
 // The query string goes before the `#pro` anchor: anything after `#` is part
 // of the fragment and never reaches the server or analytics.
@@ -21,8 +21,19 @@ export const proUrl = (medium: string) =>
 export const factBannerUrl =
   'https://fact.weatherxm.com/?utm_source=explorer&utm_medium=map_banner'
 
-export const factCellUrl = (lat: number, lon: number, cellIndex: string) =>
-  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=temperature&lead=1&utm_source=explorer`
+export const factCellUrl = (
+  lat: number,
+  lon: number,
+  cellIndex: string,
+  medium?: string,
+  variable: 'temperature' | 'wind_speed' | 'precipitation' = 'temperature',
+) =>
+  `https://fact.weatherxm.com/?lat=${lat}&lon=${lon}&cell=${cellIndex}&var=${variable}&lead=1&utm_source=explorer${
+    medium ? `&utm_medium=${medium}` : ''
+  }`
+
+export const factHomeUrl = (medium: string) =>
+  `https://fact.weatherxm.com/?utm_source=explorer&utm_medium=${medium}`
 
 // ---------------------------------------------------------------------------
 // Station state helpers

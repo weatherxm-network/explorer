@@ -114,11 +114,14 @@
         <MobileHeader />
 
         <div v-if="!display.smAndDown" class="pa-8 pb-3 d-flex align-center">
-          <i
-            class="fa fa-arrow-left text-primary mr-4 cursor-pointer"
-            style="font-size: 1.2rem"
+          <VIcon
+            color="primary"
+            size="22"
+            class="mr-4 cursor-pointer"
             @click="() => navigateTo('/stats')"
-          ></i>
+          >
+            mdi-arrow-left
+          </VIcon>
           <span class="ma-0 pa-0 font-weight-bold" style="font-size: 1.577rem">
             {{ 'Network Breakdown' }}
           </span>

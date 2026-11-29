@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import StationPriceTiles from '~/components/common/StationPriceTiles.vue'
+  import h2StationImg from '~/assets/h2-station.webp'
   import { proUrl, shopUrl } from '~/utils/commercial'
 
   interface Props {
@@ -52,7 +52,13 @@
         </div>
       </div>
 
-      <StationPriceTiles detailed class="mt-4" />
+      <div class="empty-cell-hero mt-4 d-flex align-center justify-center">
+        <img
+          :src="h2StationImg"
+          alt="WeatherXM H2 Weather Station"
+          class="empty-cell-hero__img"
+        />
+      </div>
 
       <VBtn
         :href="SHOP_URL"
@@ -65,7 +71,7 @@
         size="large"
         class="text-none font-weight-bold mt-4"
       >
-        Shop WeatherXM Stations →
+        Compare WeatherXM Stations →
       </VBtn>
     </VSheet>
 
@@ -93,3 +99,25 @@
     </VSheet>
   </div>
 </template>
+
+<style scoped>
+  .empty-cell-hero {
+    border-radius: 12px;
+    padding: 12px 16px 8px;
+    background: radial-gradient(
+      circle at 50% 45%,
+      rgba(138, 179, 255, 0.14) 0%,
+      rgba(148, 163, 184, 0.04) 68%,
+      transparent 100%
+    );
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .empty-cell-hero__img {
+    width: 100%;
+    max-width: 196px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  }
+</style>
