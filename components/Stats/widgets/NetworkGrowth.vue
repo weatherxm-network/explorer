@@ -49,7 +49,6 @@
   )
 
   const fallbackTotalCells = ref(0)
-  const fallbackCellsWithPhotos = ref(0)
   const fallbackActiveCells = ref(0)
 
   onMounted(async () => {
@@ -63,11 +62,6 @@
             acc + (Number(cell?.active_device_count ?? 0) > 0 ? 1 : 0),
           0,
         )
-        fallbackCellsWithPhotos.value = cells.reduce(
-          (acc, cell) =>
-            acc + (Number(cell?.stations_with_photos ?? 0) > 0 ? 1 : 0),
-          0,
-        )
       }
     } catch {
       // Non-fatal: store will populate once map loads
@@ -77,16 +71,6 @@
   const totalCellsCount = computed(
     () => cellFeatures.value.length || fallbackTotalCells.value,
   )
-
-  const cellsWithPhotosCount = computed(() => {
-    if (cellFeatures.value.length > 0) {
-      return cellFeatures.value.reduce((acc, feature) => {
-        const count = Number(feature?.properties?.stations_with_photos ?? 0)
-        return count > 0 ? acc + 1 : acc
-      }, 0)
-    }
-    return fallbackCellsWithPhotos.value
-  })
 
   const activeCellsCount = computed(() => {
     if (cellFeatures.value.length > 0) {
@@ -107,19 +91,13 @@
       ? Math.min(100, (count / totalCellsCount.value) * 100)
       : 0
 
-  // Share of covered cells, shown as progress rows under the headline tiles
+  // Share of covered cells with live stations (photo counts live solely in Network Health)
   const coverageRows = computed(() => [
     {
       label: 'Cells with an active station',
       value: formatter.format(activeCellsCount.value),
       percent: percentOfCovered(activeCellsCount.value),
       color: 'rewardVeryHigh',
-    },
-    {
-      label: 'Cells with station photos',
-      value: formatter.format(cellsWithPhotosCount.value),
-      percent: percentOfCovered(cellsWithPhotosCount.value),
-      color: 'chartLine',
     },
   ])
 </script>
