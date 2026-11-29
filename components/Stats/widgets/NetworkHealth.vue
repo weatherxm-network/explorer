@@ -49,7 +49,7 @@
 
   const avgDeploymentScoreLabel = ref('AVG DEPLOYMENT SCORE')
   const avgDeploymentScoreTooltipText = ref(
-    'Average Station Deployment Score across all reviewed stations scoring above 10%.',
+    'Average Station Deployment Score across all photo-reviewed stations scoring above 10%.',
   )
 
   const responsiveTextStyles = computed(() => {
@@ -102,12 +102,12 @@
     return `${Math.round(pct)}%`
   })
 
-  const scoredStationsLabel = computed(() => {
-    const count = props.photos?.scored_stations
-    if (typeof count === 'number' && count > 0) {
-      return `${formatter.format(count)} stations (>10%)`
+  const highScoreStationsLabel = computed(() => {
+    const highCount = props.photos?.high_score_stations
+    if (typeof highCount === 'number' && highCount > 0) {
+      return `${formatter.format(highCount)} stations ≥80%`
     }
-    return 'Stations scored >10%'
+    return 'Photo-reviewed fleet'
   })
 </script>
 
@@ -246,7 +246,7 @@
               {{ avgDeploymentScoreFormatted }}
             </div>
             <div class="text-primary mt-1" style="font-size: 0.72rem">
-              {{ scoredStationsLabel }}
+              {{ highScoreStationsLabel }}
             </div>
           </VSheet>
         </VCol>

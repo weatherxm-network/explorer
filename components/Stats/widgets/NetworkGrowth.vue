@@ -95,7 +95,7 @@
   const coverageRows = computed(() => [
     {
       label: 'Cells with an active station',
-      value: formatter.format(activeCellsCount.value),
+      value: `${formatter.format(activeCellsCount.value)} / ${formatter.format(totalCellsCount.value)}`,
       percent: percentOfCovered(activeCellsCount.value),
       color: 'rewardVeryHigh',
     },
