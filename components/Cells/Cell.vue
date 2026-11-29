@@ -189,19 +189,6 @@
             />
           </div>
 
-          <!-- No live station in this cell: invite the visitor to deploy one -->
-          <div v-if="hasNoLiveStation" class="pa-4 pb-0">
-            <EmptyCellCta :cell-address="cellAddress" />
-          </div>
-
-          <div v-if="!loading && !isError" class="px-4 pt-4">
-            <FactLink
-              :lat="cellCenter?.lat"
-              :lon="cellCenter?.lon"
-              :cell-index="cellIndex"
-            />
-          </div>
-
           <div v-if="showCellsDevices && !loading" class="ma-0 pa-4">
             <div
               v-if="hasNoLiveStation"
@@ -218,6 +205,19 @@
             >
               <DeviceCard :device="device" :device-address="cellAddress" />
             </div>
+          </div>
+
+          <div v-if="!loading && !isError" class="px-4 pt-2">
+            <FactLink
+              :lat="cellCenter?.lat"
+              :lon="cellCenter?.lon"
+              :cell-index="cellIndex"
+            />
+          </div>
+
+          <!-- No live station in this cell: invite the visitor to deploy one -->
+          <div v-if="hasNoLiveStation" class="pa-4">
+            <EmptyCellCta :cell-address="cellAddress" />
           </div>
         </VCardText>
       </VCard>
