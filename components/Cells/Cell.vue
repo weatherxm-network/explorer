@@ -40,6 +40,16 @@
     }
   }
 
+  const deviceHasPhotos = (device: Device) =>
+    device.has_photos === true || (device.photo_count ?? 0) > 0
+
+  // Stations with photos first. Array.prototype.sort is stable, so the order
+  // returned by the API is preserved within each group.
+  const sortPhotosFirst = (devices: Device[]) =>
+    [...devices].sort(
+      (a, b) => Number(deviceHasPhotos(b)) - Number(deviceHasPhotos(a)),
+    )
+
   const clickOnDevice = (deviceName: string) => {
     navigateTo(
       `/stations/${formatDeviceName.denormalizeDeviceName(deviceName)}`,
@@ -98,7 +108,7 @@
 
           // compute icon for cell devices
           cellAddress.value = orderedDevices[0].address
-          orderedCellDevices.value = filteredDevices
+          orderedCellDevices.value = sortPhotosFirst(filteredDevices)
           countTotalStations.value = orderedCellDevices.value.length
           countActiveStations.value = orderedCellDevices.value.filter(
             (obj) => obj.isActive === true,

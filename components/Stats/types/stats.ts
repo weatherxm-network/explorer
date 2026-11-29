@@ -75,6 +75,11 @@ interface Customers {
   with_wallet: number
 }
 
+interface PhotoStats {
+  total: number
+  stations_with_photos: number
+}
+
 export interface NetworkStatsResponse {
   net_health: NetHealth
   net_growth: NetGrowth
@@ -82,5 +87,6 @@ export interface NetworkStatsResponse {
   weather_stations: WeatherStations
   contracts: Contracts
   customers: Customers
+  photos?: PhotoStats
   last_updated: string
 }
