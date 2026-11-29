@@ -78,6 +78,8 @@ interface Customers {
 interface PhotoStats {
   total: number
   stations_with_photos: number
+  avg_score?: number | null
+  scored_stations?: number
 }
 
 export interface NetworkStatsResponse {

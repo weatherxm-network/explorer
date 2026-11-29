@@ -42,14 +42,14 @@
     'Active stations achieving ≥87% data quality — meeting the accuracy and consistency standard for forecasting, analytics, and commercial use.',
   )
 
-  const stationsWithPhotosLabel = ref('STATIONS WITH PHOTOS')
-  const stationsWithPhotosTooltipText = ref(
-    'Stations with reviewed installation photos showing sensor placement and mounting setup. Open any station or use the map filter to inspect them.',
+  const deploymentPhotosLabel = ref('DEPLOYMENT PHOTOS')
+  const deploymentPhotosTooltipText = ref(
+    'Total reviewed installation photos across the network, evaluated for temperature, wind, precipitation, solar exposure, and mast setup.',
   )
 
-  const stationPhotosLabel = ref('STATION PHOTOS')
-  const stationPhotosTooltipText = ref(
-    'Total reviewed installation photos across the network, evaluated for temperature, wind, precipitation, solar exposure, and mast setup.',
+  const avgDeploymentScoreLabel = ref('AVG DEPLOYMENT SCORE')
+  const avgDeploymentScoreTooltipText = ref(
+    'Average Station Deployment Score across all reviewed stations scoring above 10%.',
   )
 
   const responsiveTextStyles = computed(() => {
@@ -94,6 +94,21 @@
   const verifiedPhotoStations = computed(() =>
     formatter.format(props.photos?.stations_with_photos ?? 0),
   )
+
+  const avgDeploymentScoreFormatted = computed(() => {
+    const raw = props.photos?.avg_score
+    if (typeof raw !== 'number' || !Number.isFinite(raw)) return '—'
+    const pct = raw <= 1 ? raw * 100 : raw
+    return `${Math.round(pct)}%`
+  })
+
+  const scoredStationsLabel = computed(() => {
+    const count = props.photos?.scored_stations
+    if (typeof count === 'number' && count > 0) {
+      return `${formatter.format(count)} stations (>10%)`
+    }
+    return 'Stations scored >10%'
+  })
 </script>
 
 <template>
@@ -192,7 +207,7 @@
         </VCol>
       </VRow>
 
-      <!-- Stations with Photos & Station Photos -->
+      <!-- Deployment Photos & Avg Deployment Score -->
       <VRow v-if="showVerifiedPhotos" class="ma-0 pa-0 mt-2">
         <VCol class="pa-0 ma-0 pr-1" cols="6">
           <VSheet
@@ -202,15 +217,15 @@
           >
             <div class="mb-2">
               <StatLabelTooltip
-                :label="stationsWithPhotosLabel"
-                :description="stationsWithPhotosTooltipText"
+                :label="deploymentPhotosLabel"
+                :description="deploymentPhotosTooltipText"
               />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
-              {{ verifiedPhotoStations }}
+              {{ verifiedPhotosTotal }}
             </div>
             <div class="text-primary mt-1" style="font-size: 0.72rem">
-              Deployment-reviewed
+              Across {{ verifiedPhotoStations }} stations
             </div>
           </VSheet>
         </VCol>
@@ -223,15 +238,15 @@
           >
             <div class="mb-2">
               <StatLabelTooltip
-                :label="stationPhotosLabel"
-                :description="stationPhotosTooltipText"
+                :label="avgDeploymentScoreLabel"
+                :description="avgDeploymentScoreTooltipText"
               />
             </div>
             <div class="text-text" :style="responsiveTextStyles">
-              {{ verifiedPhotosTotal }}
+              {{ avgDeploymentScoreFormatted }}
             </div>
             <div class="text-primary mt-1" style="font-size: 0.72rem">
-              Verified photos
+              {{ scoredStationsLabel }}
             </div>
           </VSheet>
         </VCol>
