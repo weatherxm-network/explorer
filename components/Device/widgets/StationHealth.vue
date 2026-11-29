@@ -55,7 +55,7 @@
       return 'No location data'
     if (props.device.metrics.pol_reason === 'LOCATION_NOT_VERIFIED')
       return 'Not verified'
-    return 'Verified'
+    return 'Location Verified'
   })
 
   const readMore = () => {
@@ -75,7 +75,9 @@
       <div class="position-relative">
         <v-bottom-sheet v-model="isBottomSheetOpen" :attach="true" eager>
           <template #activator="{ props: activatorProps }">
-            <i v-bind="activatorProps" class="fa-regular fa-circle-info" />
+            <VIcon v-bind="activatorProps" size="20" style="cursor: pointer">
+              mdi-information-outline
+            </VIcon>
           </template>
 
           <div class="bg-layer1 pa-6 rounded-t-xl mb-4">
@@ -148,7 +150,18 @@
           {{ props.address }}
         </h6>
         <div class="d-flex justify-between align-center ga-2">
-          <img :src="polIcon" :style="{ width: '18px', height: '18px' }" />
+          <VIcon
+            v-if="polStatus === 'Location Verified'"
+            size="18"
+            color="success"
+          >
+            mdi-map-marker-check-outline
+          </VIcon>
+          <img
+            v-else
+            :src="polIcon"
+            :style="{ width: '18px', height: '18px' }"
+          />
           <span class="font-weight-bold">{{ polStatus }}</span>
         </div>
       </div>

@@ -3,9 +3,17 @@
   import wxmProLogoWithText from '~/assets/wxm-pro-logo-text.svg'
   import AppAccessPanel from './AppAccessPanel.vue'
 
+  import { proUrl } from '~/utils/commercial'
+
+  interface Props {
+    // Hidden on stations whose data we would not sell
+    showPro?: boolean
+  }
+
+  withDefaults(defineProps<Props>(), { showPro: true })
+
   const getWXMPro = () => {
-    const WXMProLink = 'https://pro.weatherxm.com/sign-in'
-    window.open(WXMProLink, '_blank')
+    window.open(proUrl('station_pro_card'), '_blank')
   }
 </script>
 
@@ -14,6 +22,7 @@
     <AppAccessPanel />
 
     <div
+      v-if="showPro"
       :class="['bg-blueTint w-100 overflow-hidden']"
       :style="{ borderRadius: '20px' }"
     >
@@ -57,7 +66,7 @@
           Get WeatherXM PRO to access historical, real-time & forecast data
         </h5>
         <p class="mb-3 text-body-2">
-          Ideal for insurance, agriculture, energy and event planning our API
+          Ideal for insurance, agriculture, energy and event planning. Our API
           integrates seamlessly, delivering insights for smart, data-driven
           decisions.
         </p>

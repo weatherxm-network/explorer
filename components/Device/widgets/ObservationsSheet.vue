@@ -12,6 +12,16 @@
   import { hasPartialObservationData } from '~/utils/common'
 
   import Forecast from '~/components/Device/widgets/Forecast.vue'
+  import OfflineStationCta from './OfflineStationCta.vue'
+  import NearbyQualityStationsCard from './NearbyQualityStationsCard.vue'
+  import FactLink from '~/components/common/FactLink.vue'
+  import {
+    GATEWAY_ONLY_LABEL,
+    GATEWAY_ONLY_TOOLTIP,
+    getConnectionState,
+    getLastReportedDate,
+    isLowQodStation,
+  } from '~/utils/commercial'
 
   dayjs.extend(utc)
   dayjs.extend(timezone)
@@ -48,7 +58,7 @@
     }),
   })
 
-  const emits = defineEmits(['openWindow'])
+  const emits = defineEmits(['openWindow', 'findNearby'])
   const { trackGAevent } = useGAevents()
   const { calcCurrentWeather } = useWeatherStuff()
   const settingsStore = useSettingsStore()
@@ -64,19 +74,19 @@
   const measurements = ref([
     {
       measurement: 'Humidity',
-      icon: 'fa-solid fa-droplet-percent',
+      icon: 'mdi-water-percent',
       unit: 'humidity',
       key: 'humidity',
     },
     {
       measurement: 'Wind',
-      icon: 'fa-solid fa-wind',
+      icon: 'mdi-weather-windy',
       unit: 'windSpeed',
       key: 'windSpeed',
     },
     {
       measurement: 'Precip Rate',
-      icon: 'fa-solid fa-cloud-drizzle',
+      icon: 'mdi-weather-rainy',
       unit: 'precip',
       key: 'precip',
     },
@@ -84,19 +94,19 @@
   const measurements2 = ref([
     {
       measurement: 'Wind Gust',
-      icon: 'fa-solid fa-wind',
+      icon: 'mdi-weather-windy',
       unit: 'windSpeed',
       key: 'windGust',
     },
     {
       measurement: 'Pressure (abs)',
-      icon: 'fa-solid fa-gauge',
+      icon: 'mdi-gauge',
       unit: 'press',
       key: 'press',
     },
     {
       measurement: 'Solar Radiation',
-      icon: 'fa-solid fa-sun',
+      icon: 'mdi-white-balance-sunny',
       unit: 'solarIrradiance',
       key: 'solarIrradiance',
     },
@@ -104,17 +114,17 @@
   const measurements3 = ref([
     {
       measurement: 'Daily Precip',
-      icon: 'fa-solid fa-cloud-drizzle',
+      icon: 'mdi-weather-rainy',
       unit: 'precip',
       key: 'precipAccum',
     },
     {
       measurement: 'Dew Point',
-      icon: 'fa-solid fa-droplet-degree',
+      icon: 'mdi-thermometer-water',
       unit: 'temp',
       key: 'dewPoint',
     },
-    { measurement: 'UV', icon: 'fa-solid fa-sun', unit: 'uv', key: 'uv' },
+    { measurement: 'UV', icon: 'mdi-sun-wireless-outline', unit: 'uv', key: 'uv' },
   ])
 
   settingsStore.$subscribe(() => {
@@ -125,6 +135,16 @@
       currentUnits.value,
     )
   })
+
+  const connectionState = computed(() => getConnectionState(props.device))
+  // The station is not reporting: its last reading is history, not weather
+  const isStale = computed(() => connectionState.value !== 'online')
+  const isLowQod = computed(() => isLowQodStation(props.device))
+  const lastReportedDate = computed(() => getLastReportedDate(props.device))
+
+  const findNearby = () => {
+    emits('findNearby')
+  }
 
   const hasPartialData = computed(() => {
     return hasPartialObservationData(props.device.current_weather)
@@ -171,13 +191,44 @@
 
 <template>
   <div>
+    <!-- Gateway connected, outdoor sensor silent -->
+    <VSheet
+      v-if="connectionState === 'gateway_only'"
+      color="warningTint"
+      rounded="xl"
+      class="mx-4 mt-4 pa-4 d-flex ga-3"
+    >
+      <VIcon color="warning" size="22" class="flex-shrink-0">
+        mdi-router-wireless
+      </VIcon>
+      <div>
+        <div class="text-body-2 font-weight-bold">{{ GATEWAY_ONLY_LABEL }}</div>
+        <div class="text-caption mt-1">{{ GATEWAY_ONLY_TOOLTIP }}</div>
+      </div>
+    </VSheet>
+
     <h5
       :class="[
-        'd-flex justify-space-between align-center w-100 mb-4 mx-4 mt-4',
+        'd-flex justify-space-between align-center mb-4 mx-4 mt-4',
         'text-body-1 text-darkestBlue font-weight-bold',
       ]"
     >
-      Latest Weather
+      <span>{{ isStale ? 'Last reported reading' : 'Latest Weather' }}</span>
+      <span
+        v-if="isStale && lastReportedDate"
+        class="text-caption text-darkGrey font-weight-regular"
+      >
+        {{ lastReportedDate }}
+      </span>
+      <VChip
+        v-else-if="isLowQod"
+        size="small"
+        color="warning"
+        variant="tonal"
+        class="font-weight-bold"
+      >
+        Below quality bar
+      </VChip>
     </h5>
     <div
       v-if="!hasPartialData"
@@ -191,8 +242,7 @@
       <div>
         <h5 class="text-h6 font-weight-bold">No Data</h5>
         <p class="text-subtitle-2">
-          We’re unable to show updated station data. Please make sure your
-          station is operational and connected to the internet
+          No readings are available from this station right now.
         </p>
       </div>
     </div>
@@ -200,6 +250,7 @@
       v-if="hasPartialData"
       rounded="xl"
       class="ma-4 mt-2 pb-4"
+      :class="{ 'reading-muted': isStale || isLowQod }"
       elevation="0"
       color="layer1"
     >
@@ -332,7 +383,42 @@
       </VCardText>
     </VCard>
 
-    <Forecast />
+    <!-- Stale reading: say so, and route the visitor to live data -->
+    <div
+      v-if="isStale && hasPartialData"
+      class="mx-4 mb-4 text-caption text-darkGrey"
+    >
+      This reading is historical, not current conditions.
+      <a
+        v-if="connectionState === 'gateway_only'"
+        href="#"
+        class="commercial-link text-primary font-weight-bold ml-1"
+        @click.prevent="findNearby"
+      >
+        Find nearest live station →
+      </a>
+    </div>
+    <div
+      v-else-if="isLowQod && hasPartialData"
+      class="mx-4 mb-4 text-caption text-darkGrey"
+    >
+      Readings are shown for reference only and are not used in forecasts.
+    </div>
+
+    <OfflineStationCta
+      v-if="connectionState === 'offline'"
+      @find-nearby="findNearby"
+    />
+    <NearbyQualityStationsCard v-if="isLowQod" @find-nearby="findNearby" />
+
+    <FactLink
+      class="mx-4 mt-4"
+      :lat="props.device.cellCenter?.lat"
+      :lon="props.device.cellCenter?.lon"
+      :cell-index="props.device.cellIndex"
+    />
+
+    <Forecast :show-pro="!isLowQod" />
 
   </div>
 </template>

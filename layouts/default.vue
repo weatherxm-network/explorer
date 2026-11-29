@@ -60,12 +60,9 @@
         rounded="0"
         @click="toggleDesktopDrawer"
       >
-        <i
-          class="fa text-primary mt-6"
-          :class="[
-            isDesktopDrawerOpen ? 'fa-chevron-left' : 'fa-chevron-right',
-          ]"
-        ></i>
+        <VIcon color="primary" size="18">
+          {{ isDesktopDrawerOpen ? 'mdi-chevron-left' : 'mdi-chevron-right' }}
+        </VIcon>
       </v-btn>
     </div>
     <div

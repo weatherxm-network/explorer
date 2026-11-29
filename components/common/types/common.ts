@@ -53,6 +53,9 @@ export interface Device {
   current_weather: CurrentWeather
   id: string
   isActive: boolean
+  // Optional connectivity detail. When absent, `isActive` alone drives the UI.
+  gateway_online?: boolean
+  connection_status?: 'online' | 'gateway_only' | 'offline'
   lastWeatherStationActivity: string
   metrics: {
     qod_score: number

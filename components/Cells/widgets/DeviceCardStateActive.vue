@@ -46,25 +46,25 @@
   const measurements = ref([
     {
       measurement: 'Temperature',
-      icon: 'fa-solid fa-temperature-three-quarters',
+      icon: 'mdi-thermometer',
       unit: 'temperature',
       key: 'temp',
     },
     {
       measurement: 'Wind',
-      icon: 'fa-solid fa-wind',
+      icon: 'mdi-weather-windy',
       unit: 'windSpeed',
       key: 'windSpeed',
     },
     {
       measurement: 'Humidity',
-      icon: 'fa-solid fa-droplet-percent',
+      icon: 'mdi-water-percent',
       unit: 'humidity',
       key: 'humidity',
     },
     {
       measurement: 'Precip Rate',
-      icon: 'fa-solid fa-cloud-drizzle',
+      icon: 'mdi-weather-rainy',
       unit: 'precip',
       key: 'precip',
     },

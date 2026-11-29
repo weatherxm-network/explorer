@@ -20,6 +20,7 @@ export interface Cell {
 interface Properties {
   index: string
   device_count: number
+  active_device_count?: number
   center: Point
   avg_data_quality?: number
   stations_with_photos?: number

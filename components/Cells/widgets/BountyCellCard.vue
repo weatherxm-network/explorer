@@ -22,18 +22,12 @@
 
       <div class="d-flex flex-column ga-3 px-6">
         <div class="d-flex align-center">
-          <i
-            class="fa-solid fa-sack-dollar text-text me-3"
-            style="font-size: 20px; width: 24px"
-          ></i>
+          <VIcon size="20" class="text-text me-3">mdi-sack</VIcon>
           <span class="text-text text-body-2">x10 rewards for 12 months</span>
         </div>
 
         <div class="d-flex align-center">
-          <i
-            class="fa-solid fa-calendar text-text me-3"
-            style="font-size: 20px; width: 24px"
-          ></i>
+          <VIcon size="20" class="text-text me-3">mdi-calendar</VIcon>
           <span class="text-text text-body-2">
             Bounty expires on 2026/02/1 14:00 GMT
           </span>

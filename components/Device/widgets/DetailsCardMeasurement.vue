@@ -36,12 +36,12 @@
 
 <template>
   <div class="pl-4 pt-0 pb-2 d-flex align-center">
-    <!---------------------------- Font awesome icon ------------------------------->
+    <!---------------------------- Icon ------------------------------->
     <div
       class="text-h6 d-inline text-darkestBlue d-flex justify-center align-center"
       style="width: 23px; height: 33px"
     >
-      <i :class="props.measurementMetadata.icon"></i>
+      <VIcon size="22">{{ props.measurementMetadata.icon }}</VIcon>
     </div>
     <div class="d-inline">
       <!---------------------------- Measurement name ------------------------------->

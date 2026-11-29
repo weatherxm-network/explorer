@@ -21,25 +21,25 @@
     {
       id: darkStyleId,
       label: 'Dark',
-      icon: 'fa-moon text-text',
+      icon: 'mdi-weather-night',
       accent: '#111827',
     },
     {
       id: 'mapbox://styles/mapbox/light-v11',
       label: 'Light',
-      icon: 'fa-sun',
+      icon: 'mdi-white-balance-sunny',
       accent: '#f59e0b',
     },
     {
       id: 'mapbox://styles/mapbox/satellite-v9',
       label: 'Satellite',
-      icon: 'fa-earth-americas',
+      icon: 'mdi-earth',
       accent: '#2563eb',
     },
     {
       id: 'mapbox://styles/mapbox/outdoors-v12',
       label: 'Outdoors',
-      icon: 'fa-tree',
+      icon: 'mdi-pine-tree',
       accent: '#16a34a',
     },
   ]
@@ -65,7 +65,12 @@
     >
       <div class="MapStyleGrid__preview" :style="{ '--accent': style.accent }">
         <div class="MapStyleGrid__icon">
-          <i :class="['fa-solid', style.icon]"></i>
+          <VIcon
+            size="20"
+            :class="{ 'text-text': style.icon === 'mdi-weather-night' }"
+          >
+            {{ style.icon }}
+          </VIcon>
         </div>
       </div>
       <span class="MapStyleGrid__label">{{ style.label }}</span>

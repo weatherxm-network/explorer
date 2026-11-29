@@ -34,10 +34,9 @@
     :style="netStatStyle"
     @click="openNetStat"
   >
-    <i
-      class="fa-regular fa-chart-line"
-      :class="currentTheme ? 'text-top' : 'text-text'"
-    ></i>
+    <VIcon size="18" :class="currentTheme ? 'text-top' : 'text-text'">
+      mdi-chart-line
+    </VIcon>
     <div
       class="pl-3 text-body-2"
       :class="currentTheme ? 'top-text' : 'text-text'"

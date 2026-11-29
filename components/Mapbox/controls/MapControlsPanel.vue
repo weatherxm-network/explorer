@@ -83,7 +83,7 @@
         <div class="DesktopPopover__header">
           <h3>Map Controls</h3>
           <button class="CloseButton" @click="closePanel">
-            <i class="fa-solid fa-times"></i>
+            <VIcon size="18">mdi-close</VIcon>
           </button>
         </div>
 
