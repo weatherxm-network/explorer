@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import { useDisplay } from 'vuetify'
-  import { ref, computed, onMounted } from 'vue'
+  import { ref, computed } from 'vue'
   import StatLabelTooltip from './StatLabelTooltip.vue'
   import { useMapboxStore } from '~/stores/mapboxStore'
-  import wxmApi from '~/api/wxmApi'
   import type { NetworkStatsResponse } from '../types/stats'
 
   interface Props {
@@ -48,55 +47,21 @@
     () => mapboxStore.getCollections?.cellsCollection?.features ?? [],
   )
 
-  const fallbackTotalCells = ref(0)
-  const fallbackActiveCells = ref(0)
-  const fallbackPhotoCells = ref(0)
+  const totalCellsCount = computed(() => cellFeatures.value.length)
 
-  onMounted(async () => {
-    if (cellFeatures.value.length > 0) return
-    try {
-      const cells = await wxmApi.getCells()
-      if (Array.isArray(cells)) {
-        fallbackTotalCells.value = cells.length
-        fallbackActiveCells.value = cells.reduce(
-          (acc, cell) =>
-            acc + (Number(cell?.active_device_count ?? 0) > 0 ? 1 : 0),
-          0,
-        )
-        fallbackPhotoCells.value = cells.reduce(
-          (acc, cell) =>
-            acc + (Number(cell?.stations_with_photos ?? 0) > 0 ? 1 : 0),
-          0,
-        )
-      }
-    } catch {
-      // Non-fatal: store will populate once map loads
-    }
-  })
-
-  const totalCellsCount = computed(
-    () => cellFeatures.value.length || fallbackTotalCells.value,
+  const activeCellsCount = computed(() =>
+    cellFeatures.value.reduce((acc, feature) => {
+      const count = Number(feature?.properties?.active_device_count ?? 0)
+      return count > 0 ? acc + 1 : acc
+    }, 0),
   )
 
-  const activeCellsCount = computed(() => {
-    if (cellFeatures.value.length > 0) {
-      return cellFeatures.value.reduce((acc, feature) => {
-        const count = Number(feature?.properties?.active_device_count ?? 0)
-        return count > 0 ? acc + 1 : acc
-      }, 0)
-    }
-    return fallbackActiveCells.value
-  })
-
-  const photoCellsCount = computed(() => {
-    if (cellFeatures.value.length > 0) {
-      return cellFeatures.value.reduce((acc, feature) => {
-        const count = Number(feature?.properties?.stations_with_photos ?? 0)
-        return count > 0 ? acc + 1 : acc
-      }, 0)
-    }
-    return fallbackPhotoCells.value
-  })
+  const photoCellsCount = computed(() =>
+    cellFeatures.value.reduce((acc, feature) => {
+      const count = Number(feature?.properties?.stations_with_photos ?? 0)
+      return count > 0 ? acc + 1 : acc
+    }, 0),
+  )
 
   const coveredHexCellsFormatted = computed(() =>
     totalCellsCount.value > 0 ? formatter.format(totalCellsCount.value) : '—',

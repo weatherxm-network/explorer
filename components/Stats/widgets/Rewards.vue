@@ -5,6 +5,7 @@
   import numberFormater from '../utils/numberFormater'
   import LineChartComponent from './LineChartComponent.vue'
   import TooltipComponent from '~/components/common/TooltipComponent.vue'
+  import { networkUrl } from '~/utils/commercial'
   import type { NetworkStatsResponse } from '../types/stats'
 
   interface Props {
@@ -45,9 +46,13 @@
   const rewardsCardLast30DaysText = ref('Last 30 Days')
   const rewardsCardTotalText = ref('TOTAL')
   const rewardsCardLastRunText = ref('LAST RUN')
-  const rewardsSubtitleLinkText = ref('Learn more about our reward mechanism')
+  const rewardsSubtitleLinkText = ref('How $WXM rewards work')
+  const REWARDS_DOCS_URL = networkUrl(
+    'stats_rewards',
+    '/docs/station-rewards.html',
+  )
   const tottalAllocatedRewardsMessage = ref(
-    'Station owners are rewarded in $WXM for providing data to the WeatherXM Network.',
+    'Station owners earn $WXM daily for verified weather data. Allocation is set by the WeatherXM Network.',
   )
   const tooltipTitle = ref('$WXM Rewards')
 
@@ -108,12 +113,13 @@
       @mouseenter="trackGAevent('click_on_reward_contract_link')"
     >
       <a
-        :href="props.contractUrl"
+        :href="REWARDS_DOCS_URL"
         target="_blank"
-        class="text-decoration-none text-primary"
+        rel="noopener"
+        class="text-decoration-none text-primary d-inline-flex align-center"
       >
         <span class="pl-2 pr-1">{{ rewardsSubtitleLinkText }}</span>
-        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <VIcon size="15" color="primary">mdi-arrow-top-right</VIcon>
       </a>
     </div>
 

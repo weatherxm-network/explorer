@@ -94,7 +94,7 @@
           class="shop-card__link d-flex align-center justify-space-between py-2 text-decoration-none"
         >
           <span class="text-caption font-weight-medium text-primary">
-            Explore live station data anywhere — free on Web &amp; Mobile.
+            Deep dive into station data — free on Web &amp; Mobile
           </span>
           <VIcon size="15" color="primary" class="flex-shrink-0 ml-2">
             mdi-arrow-top-right

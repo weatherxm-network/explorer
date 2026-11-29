@@ -34,7 +34,7 @@
         rounded="lg"
         class="text-none font-weight-bold"
       >
-        Explore WeatherXM Pro →
+        Integrate via Pro API →
       </VBtn>
       <VBtn
         :href="FACT_URL"

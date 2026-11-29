@@ -9,7 +9,13 @@
   import WeeklyStreak from './RewardsWidgets/WeeklyStreak.vue'
   import MainnetBanner from './RewardsWidgets/MainnetBanner.vue'
   import LottieComponent from '~/components/common/LottieComponent.vue'
+  import { networkUrl } from '~/utils/commercial'
   import wxmApi from '~/api/wxmApi'
+
+  const REWARDS_INFO_URL = networkUrl(
+    'station_rewards',
+    '/docs/station-rewards.html',
+  )
 
   dayjs.extend(timezone)
 
@@ -217,6 +223,16 @@
         :from-date="weeklyStreakFromDate"
         :to-date="weeklyStreakToDate"
       />
+      <a
+        v-if="!emptyStateFlag && !loading && showRewards"
+        :href="REWARDS_INFO_URL"
+        target="_blank"
+        rel="noopener"
+        class="d-flex align-center justify-center ga-1 text-caption text-primary font-weight-bold text-decoration-none mt-2"
+      >
+        How daily rewards are calculated
+        <VIcon size="14">mdi-arrow-top-right</VIcon>
+      </a>
     </div>
 
     <VCard height="100%" class="w-100" color="background" elevation="0">

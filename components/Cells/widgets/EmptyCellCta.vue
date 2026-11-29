@@ -94,7 +94,7 @@
         rel="noopener"
         class="commercial-link text-primary text-body-2 font-weight-bold"
       >
-        Explore Pro →
+        Get the Pro API →
       </a>
     </VSheet>
   </div>
