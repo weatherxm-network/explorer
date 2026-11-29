@@ -22,7 +22,7 @@
     :aria-expanded="isOpen"
   >
     <div class="MapControlsTrigger__icon">
-      <i class="fa-solid fa-layer-group"></i>
+      <VIcon size="26">mdi-layers</VIcon>
     </div>
 
     <!-- Primary Badge: Overlay Active -->
@@ -73,6 +73,7 @@
     }
 
     &__icon {
+      display: flex;
       font-size: 24px;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }

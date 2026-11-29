@@ -11,6 +11,7 @@
   import NetworkHealth from './widgets/NetworkHealth.vue'
   import Rewards from './widgets/Rewards.vue'
   import ShopCard from './widgets/ShopCard.vue'
+  import ProCard from './widgets/ProCard.vue'
   import ContactCard from './widgets/ContactCard.vue'
   import LastUpdatedFooter from './widgets/LastUpdatedFooter.vue'
 
@@ -173,6 +174,9 @@
 
             <!------ Buy Station Card ---->
             <ShopCard />
+
+            <!------ WeatherXM Pro Card ---->
+            <ProCard />
 
             <!------ Tottal allocated rewards --->
             <Rewards :rewards="rewards" :contract-url="contractUrl" />

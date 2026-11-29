@@ -18,7 +18,7 @@
   import polGrey from '~/assets/metrics/pol-grey.svg'
   import polRed from '~/assets/metrics/pol-red.svg'
 
-  import errorHex from '~/assets/errorHex.svg'
+  import { getConnectionState, getLastReportedDate } from '~/utils/commercial'
 
   dayjs.extend(relativeTime)
 
@@ -104,12 +104,11 @@
     )
   })
 
-  const calcTimestampBulletColor = computed(() => {
-    if (props.device.isActive) {
-      return 'bg-success'
-    } else {
-      return 'bg-error'
-    }
+  const connectionState = computed(() => getConnectionState(props.device))
+
+  const offlineLabel = computed(() => {
+    const date = getLastReportedDate(props.device)
+    return date ? `Offline since ${date}` : 'Offline'
   })
 
   // SPV photos: both fields are optional until the API exposes them
@@ -136,6 +135,9 @@
   })
 
   const inActiveBorderStylesCard = computed(() => {
+    // Offline stations are simply muted; quality borders only describe live data
+    if (!props.device.isActive) return {}
+
     if (
       !props.device.metrics.qod_score ||
       props.device.metrics.qod_score < 20
@@ -209,28 +211,42 @@
         :class="props.device.isActive ? 'px-0' : 'px-5'"
       >
         <!-- Activity status -->
-        <div
-          v-if="!props.device.isActive"
-          class="d-flex justify-start ga-1 errorTint align-center bg-errorTint pa-2 rounded-lg"
-          :style="{ height: '36px' }"
-        >
-          <img :src="errorHex" />
-          <p :style="{ fontSize: '12px', lineHeight: '16px' }">Inactive</p>
-        </div>
-
-        <!-- Timestamp -->
         <VCol cols="auto" class="flex-grow-0 flex-shrink-1">
           <VSheet
+            v-if="connectionState === 'online'"
             class="d-flex align-center pa-2 text-caption ga-2"
             color="blueTint"
             style="border-radius: 10px"
           >
             <div
-              :class="calcTimestampBulletColor"
+              class="bg-success"
               style="min-width: 12px; min-height: 12px; border-radius: 50%"
             ></div>
             <div class="text-no-wrap">
               {{ timestamp }}
+            </div>
+          </VSheet>
+          <VSheet
+            v-else-if="connectionState === 'gateway_only'"
+            class="d-flex align-center pa-2 text-caption ga-2"
+            color="warningTint"
+            style="border-radius: 10px"
+          >
+            <VIcon size="14" color="warning">mdi-router-wireless</VIcon>
+            <div class="text-no-wrap">Gateway online</div>
+          </VSheet>
+          <VSheet
+            v-else
+            class="d-flex align-center pa-2 text-caption ga-2"
+            color="layer1"
+            style="border-radius: 10px"
+          >
+            <div
+              class="bg-mediumGrey"
+              style="min-width: 12px; min-height: 12px; border-radius: 50%"
+            ></div>
+            <div class="text-no-wrap">
+              {{ offlineLabel }}
             </div>
           </VSheet>
         </VCol>
@@ -269,7 +285,10 @@
       />
 
       <!-- No Data card -->
-      <DeviceCardStateInActive v-if="!props.device.isActive" />
+      <DeviceCardStateInActive
+        v-if="!props.device.isActive"
+        :gateway-only="connectionState === 'gateway_only'"
+      />
 
       <!-- Footer card health metrics -->
       <div class="pa-4 px-5 d-flex bg-blueTint ga-4">

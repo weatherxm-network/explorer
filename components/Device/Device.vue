@@ -13,7 +13,14 @@
   import wxmApi from '~/api/wxmApi'
   import { useMapboxStore } from '~/stores/mapboxStore'
   import { useMobileStore } from '~/stores/mobileStore'
+  import LowQodBanner from './widgets/LowQodBanner.vue'
   import type { Device } from '~/components/common/types/common'
+  import {
+    getConnectionState,
+    getLastReportedDate,
+    isLocationVerified,
+    isLowQodStation,
+  } from '~/utils/commercial'
 
   dayjs.extend(relativeTime)
 
@@ -47,6 +54,15 @@
   )
 
   const backTo = ref('stats')
+
+  const connectionState = computed(() =>
+    getConnectionState(resolvedDevice.value),
+  )
+  const offlineSince = computed(() => getLastReportedDate(resolvedDevice.value))
+  const locationVerified = computed(() =>
+    isLocationVerified(resolvedDevice.value),
+  )
+  const isLowQod = computed(() => isLowQodStation(resolvedDevice.value))
   const animationContainerHeight = computed(() => {
     return { marginTop: `calc(${display.value.height / 2}px - 244px)` }
   })
@@ -75,6 +91,21 @@
       navigateTo(`/stats`)
     } else {
       navigateTo(`/cells/${backTo.value}`)
+    }
+  }
+
+  // Other live stations in this cell → open the cell. Otherwise close the
+  // panel so the map (already centred on this station) shows what is nearby.
+  const goToNearbyStations = () => {
+    const device = resolvedDevice.value
+    const cellIndex = device?.cellIndex || backTo.value
+    const otherLiveStations =
+      (device?.cellActiveDeviceCount ?? 0) - (device?.isActive ? 1 : 0)
+    if (cellIndex && cellIndex !== 'stats' && otherLiveStations > 0) {
+      navigateTo(`/cells/${cellIndex}`)
+    } else {
+      mobileStore.setPageState(false)
+      navigateTo('/stats')
     }
   }
 
@@ -143,6 +174,9 @@
       :deviceAddress="cellAddress"
       :timestamp="timestamp"
       :isActive="isActive"
+      :connectionState="connectionState"
+      :offlineSince="offlineSince"
+      :locationVerified="locationVerified"
       :bundle="cellDeviceBundle"
       :windowValue="changeTabTo"
       :loading="loading"
@@ -200,22 +234,28 @@
                 class="h-100"
                 :style="{ paddingBottom: '100px' }"
               >
+                <LowQodBanner v-if="isLowQod" class="mx-4 mt-4" />
+
                 <StationHealth
                   :loading="loading"
                   :device="resolvedDevice"
                   :address="cellAddress"
                 />
 
-                <StationPhoto :device="resolvedDevice" />
+                <StationPhoto
+                  :device="resolvedDevice"
+                  :show-pro-cta="!isLowQod"
+                />
 
                 <ObservationsSheet
                   :device="resolvedDevice"
                   @open-window="openWindow"
+                  @find-nearby="goToNearbyStations"
                 />
               </v-window-item>
 
               <v-window-item :value="2">
-                <Forecast />
+                <Forecast :show-pro="!isLowQod" />
               </v-window-item>
 
               <v-window-item :value="3">

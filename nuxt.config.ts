@@ -12,6 +12,7 @@ export default defineNuxtConfig({
   css: [
     'vuetify/lib/styles/main.sass',
     '@mdi/font/css/materialdesignicons.min.css',
+    '~/assets/commercial.css',
   ],
   devServer: {
     port: 3001,

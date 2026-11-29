@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import mapboxgl from 'mapbox-gl'
-  import type { LayerKeys } from '@/components/Mapbox/types/mapbox'
   import type {
     Map as MapboxMap,
     IControl,
@@ -16,7 +15,7 @@
   import SearchBar from './widgets/SearchBar.vue'
   import TrackingConcentComponent from './widgets/TrackingConcentComponent.vue'
   import NearbyStationsWidget from '@/components/Mapbox/widgets/NearbyStationsWidget.vue'
-  import BountyCellsTopBanner from './widgets/BountyCellsTopBanner.vue'
+  import FactBanner from './widgets/FactBanner.vue'
   import CellBountyFilterOverlay from './widgets/CellBountyFilterOverlay.vue'
   import MapControlsTrigger from './controls/MapControlsTrigger.vue'
   import MapControlsPanel from './controls/MapControlsPanel.vue'
@@ -1186,19 +1185,6 @@
     }
   }
 
-  const handleLayerChange = (type: LayerKeys) => {
-    // Legacy mapping (mostly from BountyCellsTopBanner)
-    if (type === 'cell-bounty') {
-      mapControlsStore.setCellBounties(true)
-    } else if (type === 'targeted-rollouts') {
-      mapControlsStore.setOverlayMode('targeted_rollouts')
-    } else if (type === 'data-quality') {
-      mapControlsStore.setOverlayMode('capacity_quality')
-    } else if (type === 'cell-capacity') {
-      mapControlsStore.setOverlayMode('capacity_quality')
-    }
-  }
-
   const updateDataQualityFilter = (range: [number, number]) => {
     const [min, max] = range
     const isCapQuality = mapControlsStore.getOverlayMode === 'capacity_quality'
@@ -1763,10 +1749,7 @@
       absolute
     ></VProgressLinear>
     <SearchBar />
-    <BountyCellsTopBanner
-      v-if="!mapControlsStore.isCellBountiesEnabled"
-      @switch-layer="handleLayerChange"
-    />
+    <FactBanner v-if="!mapControlsStore.isCellBountiesEnabled" />
     <CellBountyFilterOverlay
       :map-instance="map"
       :is-active="mapControlsStore.isCellBountiesEnabled"
@@ -1777,7 +1760,6 @@
       :count="visibleNearbyCount"
       :is-cell-bounty="mapControlsStore.isCellBountiesEnabled"
     />
-    <!-- <LayerSwitcher @layer-change="handleLayerChange" /> -->
     <div
       ref="controlsContainer"
       class="MapControlsContainer"

@@ -3,6 +3,8 @@
   import CellsHeader from './widgets/CellPageHeader.vue'
   import DeviceCard from './widgets/DeviceCard.vue'
   import BountyCellCard from './widgets/BountyCellCard.vue'
+  import EmptyCellCta from './widgets/EmptyCellCta.vue'
+  import FactLink from '~/components/common/FactLink.vue'
   import { getCellDevices } from './utils/cells'
   import wxmApi from '~/api/wxmApi'
   import type { Device } from '~/components/common/types/common'
@@ -24,12 +26,19 @@
   const countTotalStations = ref(0)
   const bountyCellData = ref<CellBountyCell | null>(null)
   const cellCapacity = ref<number | null>(null)
+  const cellIndex = route.params.cellIndex as string
+  const cellCenter = ref<{ lat: number; lon: number } | null>(null)
   const animationContainerHeight = computed(() => {
     return { marginTop: `calc(${display.value.height / 2}px - 128px)` }
   })
   const errorContainerHeight = computed(() => {
     return { marginTop: `calc(${display.value.height / 2}px - 159px)` }
   })
+
+  // Covers both an empty cell and a cell whose stations are all offline
+  const hasNoLiveStation = computed(
+    () => !loading.value && !isError.value && countActiveStations.value === 0,
+  )
 
   const mapboxStore = useMapboxStore()
   const currentLayerType = computed(() => mapboxStore.getCurrentLayerType)
@@ -58,7 +67,6 @@
 
   onMounted(async () => {
     loading.value = true
-    const cellIndex = route.params.cellIndex as string
 
     const collections = mapboxStore.getCollections
     if (collections?.cellsCollection) {
@@ -66,6 +74,7 @@
         (feature) => feature.properties.index === cellIndex,
       )
       setCellCapacity(cellFeature?.properties?.capacity)
+      cellCenter.value = cellFeature?.properties?.center ?? null
     }
     if (collections?.cellBountyCollection) {
       const bountyFeature = collections.cellBountyCollection.features.find(
@@ -85,12 +94,13 @@
         }
       }
     }
-    if (cellCapacity.value === null) {
+    if (cellCapacity.value === null || cellCenter.value === null) {
       wxmApi
         .getCells()
         .then((cells) => {
           const cell = cells.find((item) => item.index === cellIndex)
           setCellCapacity(cell?.capacity)
+          cellCenter.value ??= cell?.center ?? null
         })
         .catch(() => {})
     }
@@ -108,6 +118,7 @@
 
           // compute icon for cell devices
           cellAddress.value = orderedDevices[0].address
+          cellCenter.value ??= orderedDevices[0].cellCenter ?? null
           orderedCellDevices.value = sortPhotosFirst(filteredDevices)
           countTotalStations.value = orderedCellDevices.value.length
           countActiveStations.value = orderedCellDevices.value.filter(
@@ -178,20 +189,26 @@
             />
           </div>
 
-          <!-- Empty Cell State (0 stations present) -->
-          <div
-            v-if="!showCellsDevices && !loading && !isError && !bountyCellData"
-            class="h-100 w-100 d-flex flex-column align-center justify-center pa-6"
-            :style="errorContainerHeight"
-          >
-            <LottieComponent
-              :lottie-name="'not_available'"
-              :bold-text="'No Stations in this Cell'"
-              :light-text="'There are currently no active stations deployed in this cell.'"
+          <!-- No live station in this cell: invite the visitor to deploy one -->
+          <div v-if="hasNoLiveStation" class="pa-4 pb-0">
+            <EmptyCellCta :cell-address="cellAddress" />
+          </div>
+
+          <div v-if="!loading && !isError" class="px-4 pt-4">
+            <FactLink
+              :lat="cellCenter?.lat"
+              :lon="cellCenter?.lon"
+              :cell-index="cellIndex"
             />
           </div>
 
           <div v-if="showCellsDevices && !loading" class="ma-0 pa-4">
+            <div
+              v-if="hasNoLiveStation"
+              class="text-caption text-darkGrey font-weight-bold mb-3"
+            >
+              Offline stations in this cell
+            </div>
             <div
               v-for="(device, index) in orderedCellDevices"
               :key="device.id"

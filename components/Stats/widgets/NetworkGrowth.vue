@@ -29,9 +29,9 @@
     'Total WeatherXM stations deployed and onboarded worldwide to date.',
   )
 
-  const hexCellsLabel = ref('ACTIVE HEX CELLS')
+  const hexCellsLabel = ref('COVERED HEX CELLS')
   const hexCellsTooltipText = ref(
-    'Distinct geographic cells worldwide with deployed WeatherXM coverage, including how many cells have deployment-reviewed station photos.',
+    'Distinct geographic cells worldwide with at least one deployed WeatherXM station.',
   )
 
   const responsiveTextStyles = computed(() => {
@@ -50,6 +50,7 @@
 
   const fallbackTotalCells = ref(0)
   const fallbackCellsWithPhotos = ref(0)
+  const fallbackActiveCells = ref(0)
 
   onMounted(async () => {
     if (cellFeatures.value.length > 0) return
@@ -57,6 +58,11 @@
       const cells = await wxmApi.getCells()
       if (Array.isArray(cells)) {
         fallbackTotalCells.value = cells.length
+        fallbackActiveCells.value = cells.reduce(
+          (acc, cell) =>
+            acc + (Number(cell?.active_device_count ?? 0) > 0 ? 1 : 0),
+          0,
+        )
         fallbackCellsWithPhotos.value = cells.reduce(
           (acc, cell) =>
             acc + (Number(cell?.stations_with_photos ?? 0) > 0 ? 1 : 0),
@@ -82,13 +88,40 @@
     return fallbackCellsWithPhotos.value
   })
 
-  const activeHexCellsFormatted = computed(() =>
+  const activeCellsCount = computed(() => {
+    if (cellFeatures.value.length > 0) {
+      return cellFeatures.value.reduce((acc, feature) => {
+        const count = Number(feature?.properties?.active_device_count ?? 0)
+        return count > 0 ? acc + 1 : acc
+      }, 0)
+    }
+    return fallbackActiveCells.value
+  })
+
+  const coveredHexCellsFormatted = computed(() =>
     totalCellsCount.value > 0 ? formatter.format(totalCellsCount.value) : '—',
   )
 
-  const cellsWithPhotosFormatted = computed(() =>
-    formatter.format(cellsWithPhotosCount.value),
-  )
+  const percentOfCovered = (count: number) =>
+    totalCellsCount.value > 0
+      ? Math.min(100, (count / totalCellsCount.value) * 100)
+      : 0
+
+  // Share of covered cells, shown as progress rows under the headline tiles
+  const coverageRows = computed(() => [
+    {
+      label: 'Cells with an active station',
+      value: formatter.format(activeCellsCount.value),
+      percent: percentOfCovered(activeCellsCount.value),
+      color: 'rewardVeryHigh',
+    },
+    {
+      label: 'Cells with station photos',
+      value: formatter.format(cellsWithPhotosCount.value),
+      percent: percentOfCovered(cellsWithPhotosCount.value),
+      color: 'chartLine',
+    },
+  ])
 </script>
 
 <template>
@@ -103,11 +136,9 @@
     >
       <div
         style="font-size: 1.094rem; font-weight: 700"
-        class="text-text text-decoration-underline pl-2 pt-1 cursor-pointer d-inline-flex align-center ga-1"
-        @click="() => navigateTo('/stats/stations-growth')"
+        class="text-text pl-2 pt-1"
       >
-        <span>{{ cardTitle }}</span>
-        <VIcon size="18" color="primary">mdi-chevron-right</VIcon>
+        {{ cardTitle }}
       </div>
     </div>
 
@@ -146,20 +177,32 @@
             />
           </div>
           <div class="text-text" :style="responsiveTextStyles">
-            {{ activeHexCellsFormatted }}
+            {{ coveredHexCellsFormatted }}
           </div>
-          <div
-            v-if="cellsWithPhotosCount > 0"
-            class="text-darkGrey mt-1"
-            style="font-size: 0.72rem"
-          >
-            {{ cellsWithPhotosFormatted }} cells with photos
-          </div>
-          <div v-else class="text-darkGrey mt-1" style="font-size: 0.72rem">
+          <div class="text-darkGrey mt-1" style="font-size: 0.72rem">
             Global coverage
           </div>
         </VSheet>
       </VCol>
     </VRow>
+
+    <div v-if="totalCellsCount > 0" class="px-4 pb-4 pt-1">
+      <div v-for="row in coverageRows" :key="row.label" class="mt-2">
+        <div
+          class="d-flex justify-space-between text-darkGrey mb-1"
+          style="font-size: 0.75rem"
+        >
+          <span>{{ row.label }}</span>
+          <span class="text-text font-weight-bold">{{ row.value }}</span>
+        </div>
+        <VProgressLinear
+          :model-value="row.percent"
+          :color="row.color"
+          bg-color="mediumGrey"
+          height="7"
+          rounded
+        />
+      </div>
+    </div>
   </VSheet>
 </template>

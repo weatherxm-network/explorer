@@ -94,13 +94,6 @@
   const verifiedPhotoStations = computed(() =>
     formatter.format(props.photos?.stations_with_photos ?? 0),
   )
-
-  const photoPctOfActive = computed(() => {
-    const active = props.health.active_stations ?? 0
-    const withPhotos = props.photos?.stations_with_photos ?? 0
-    if (active <= 0 || withPhotos <= 0) return null
-    return Math.round((withPhotos / active) * 100)
-  })
 </script>
 
 <template>
@@ -216,12 +209,8 @@
             <div class="text-text" :style="responsiveTextStyles">
               {{ verifiedPhotoStations }}
             </div>
-            <div
-              v-if="photoPctOfActive !== null"
-              class="text-primary mt-1"
-              style="font-size: 0.72rem"
-            >
-              {{ photoPctOfActive }}% of active fleet
+            <div class="text-primary mt-1" style="font-size: 0.72rem">
+              Deployment-reviewed
             </div>
           </VSheet>
         </VCol>
@@ -242,7 +231,7 @@
               {{ verifiedPhotosTotal }}
             </div>
             <div class="text-primary mt-1" style="font-size: 0.72rem">
-              Deployment-reviewed
+              Verified photos
             </div>
           </VSheet>
         </VCol>

@@ -119,11 +119,15 @@
     <VCardTitle class="pa-0 pb-2">
       <div class="d-flex justify-start align-center">
         <div class="text-h6 text-text pa-2 ps-0" align="center">
-          <i
-            class="fa fa-arrow-left text-primary"
+          <VIcon
+            color="primary"
+            size="22"
             style="cursor: pointer"
+            aria-label="Back"
             @click="closeCellsPage"
-          ></i>
+          >
+            mdi-arrow-left
+          </VIcon>
         </div>
 
         <div class="mr-auto ml-2">
@@ -138,11 +142,10 @@
         </div>
         <div>
           <div v-if="!isSupported">
-            <i
-              class="fa-regular fa-clone text-primary"
-              style="cursor: pointer"
-              @click="shareStation"
-            >
+            <span style="cursor: pointer" @click="shareStation">
+              <VIcon color="primary" size="20" aria-label="Copy cell link">
+                mdi-content-copy
+              </VIcon>
               <v-tooltip
                 v-model="showTooltip"
                 :style="overlayColor"
@@ -159,15 +162,18 @@
                   {{ tooltipText }}
                 </div>
               </v-tooltip>
-            </i>
+            </span>
           </div>
           <div v-if="isSupported">
-            <i
-              class="fa-solid fa-share-nodes text-primary"
+            <VIcon
+              color="primary"
+              size="20"
               style="cursor: pointer"
+              aria-label="Share cell"
               @click="shareStation"
             >
-            </i>
+              mdi-share-variant
+            </VIcon>
           </div>
         </div>
       </div>
@@ -183,10 +189,7 @@
           class="pl-3 pr-1 py-1 text-subtitle-2 flex-grow-0 d-inline-flex align-center rounded-lg"
           :class="isDarkTheme ? 'DarkBountyCellCard' : 'LightBountyCellCard'"
         >
-          <i
-            class="fa-solid fa-star text-text me-2"
-            style="font-size: 14px"
-          ></i>
+          <VIcon size="14" class="text-text me-2">mdi-star</VIcon>
           <span class="text-text text-subtitle-2 me-2">Cell Bounty</span>
         </VSheet>
         <VSheet
@@ -198,6 +201,14 @@
           {{ props.activeStations }} active
           {{ props.activeStations > 1 ? 'stations' : 'station' }}</VSheet
         >
+        <VSheet
+          v-if="!props.loading && !props.activeStations"
+          class="px-3 py-1 text-subtitle-2 flex-grow-0 me-1"
+          style="border-radius: 10px"
+          color="layer1"
+        >
+          0 live stations
+        </VSheet>
 
         <div v-if="props.loading" style="min-width: 100px">
           <v-skeleton-loader type="chip"></v-skeleton-loader>

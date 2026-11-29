@@ -3,9 +3,12 @@
   import SpvVerification from './SpvVerification.vue'
   import type { Device } from '~/components/common/types/common'
   import { spvScoreColor, spvScoreToPercent } from '~/utils/spv'
+  import { proUrl } from '~/utils/commercial'
 
   interface Props {
     device?: Device
+    // Hidden on stations whose data we would not sell
+    showProCta?: boolean
   }
 
   interface GalleryPhoto {
@@ -14,9 +17,9 @@
     validity: string | null
   }
 
-  const PRO_URL = 'https://pro.weatherxm.com'
+  const PRO_URL = proUrl('station_photo')
 
-  const props = defineProps<Props>()
+  const props = withDefaults(defineProps<Props>(), { showProCta: true })
 
   const failedUrls = ref<string[]>([])
   const isLightboxOpen = ref(false)
@@ -175,7 +178,7 @@
       </VCardText>
     </VCard>
 
-    <div class="mx-4 mt-2 mb-4 text-caption">
+    <div v-if="props.showProCta" class="mx-4 mt-2 mb-4 text-caption">
       <a
         :href="PRO_URL"
         target="_blank"
@@ -257,7 +260,7 @@
           />
         </div>
 
-        <div class="station-photo__lightbox-footer">
+        <div v-if="props.showProCta" class="station-photo__lightbox-footer">
           <a
             :href="PRO_URL"
             target="_blank"
