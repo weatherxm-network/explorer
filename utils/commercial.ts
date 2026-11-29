@@ -11,7 +11,7 @@ export const STATION_PRICES = {
 } as const
 
 export const shopUrl = (medium: string) =>
-  `https://weatherxm.com/shop/?utm_source=explorer&utm_medium=${medium}`
+  `https://weatherxm.com/stations/?utm_source=explorer&utm_medium=${medium}`
 
 // The query string goes before the `#pro` anchor: anything after `#` is part
 // of the fragment and never reaches the server or analytics.

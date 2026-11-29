@@ -14,7 +14,6 @@
   import Forecast from '~/components/Device/widgets/Forecast.vue'
   import OfflineStationCta from './OfflineStationCta.vue'
   import NearbyQualityStationsCard from './NearbyQualityStationsCard.vue'
-  import FactLink from '~/components/common/FactLink.vue'
   import {
     GATEWAY_ONLY_LABEL,
     GATEWAY_ONLY_TOOLTIP,
@@ -410,13 +409,6 @@
       @find-nearby="findNearby"
     />
     <NearbyQualityStationsCard v-if="isLowQod" @find-nearby="findNearby" />
-
-    <FactLink
-      class="mx-4 mt-4"
-      :lat="props.device.cellCenter?.lat"
-      :lon="props.device.cellCenter?.lon"
-      :cell-index="props.device.cellIndex"
-    />
 
     <Forecast :device="props.device" :show-pro="!isLowQod" />
 

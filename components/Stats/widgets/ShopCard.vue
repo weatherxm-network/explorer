@@ -1,13 +1,13 @@
 <script setup lang="ts">
   import { useDisplay } from 'vuetify'
-  import StationPriceTiles from '~/components/common/StationPriceTiles.vue'
+  import h2StationImg from '~/assets/h2-station.webp'
   import { shopUrl } from '~/utils/commercial'
 
   const { trackGAevent } = useGAevents()
 
   const display = ref(useDisplay())
 
-  const SHOP_URL = shopUrl('stats_card')
+  const STATIONS_URL = shopUrl('stats_card')
 </script>
 
 <template>
@@ -27,10 +27,16 @@
       location.
     </div>
 
-    <StationPriceTiles class="mt-3" />
+    <div class="station-hero-frame mt-3 d-flex align-center justify-center">
+      <img
+        :src="h2StationImg"
+        alt="WeatherXM H2 Weather Station"
+        class="station-hero-img"
+      />
+    </div>
 
     <VBtn
-      :href="SHOP_URL"
+      :href="STATIONS_URL"
       target="_blank"
       rel="noopener"
       color="primary"
@@ -41,7 +47,49 @@
       class="text-none font-weight-bold mt-3"
       @click="trackGAevent('clickOnOpenShop')"
     >
-      Shop WeatherXM Stations →
+      Compare WeatherXM Stations →
     </VBtn>
+
+    <NuxtLink
+      to="/stats/stations-growth"
+      class="fleet-breakdown-link d-flex align-center justify-space-between mt-3 pt-3 text-decoration-none"
+    >
+      <span class="text-caption font-weight-medium text-text">
+        View fleet breakdown by station model
+      </span>
+      <VIcon size="16" color="primary">mdi-chevron-right</VIcon>
+    </NuxtLink>
   </VSheet>
 </template>
+
+<style scoped>
+  .station-hero-frame {
+    border-radius: 12px;
+    padding: 14px 16px 10px;
+    background: radial-gradient(
+      circle at 50% 45%,
+      rgba(138, 179, 255, 0.14) 0%,
+      rgba(148, 163, 184, 0.04) 68%,
+      transparent 100%
+    );
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .station-hero-img {
+    width: 100%;
+    max-width: 196px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  }
+
+  .fleet-breakdown-link {
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    opacity: 0.9;
+    transition: opacity 0.15s ease;
+  }
+
+  .fleet-breakdown-link:hover {
+    opacity: 1;
+  }
+</style>
